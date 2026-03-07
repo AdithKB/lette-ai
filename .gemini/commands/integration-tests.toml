@@ -1,0 +1,14 @@
+description = "Guide for debugging and implementing integration tests"
+prompt = """
+I need help with integration tests. Please provide information about how they are structured, where to find logs, and the mandatory implementation rules.
+
+Reference the following files:
+- @.agent/workflows/integration-tests.md
+- @specs/integration-tests.md
+- @specs/frontend-specs.md
+- @scripts/run_integration_tests.sh
+
+Help me debug the current failures or plan a new integration test following these rules.
+
+{{args}}
+"""

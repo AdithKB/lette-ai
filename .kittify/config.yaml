@@ -1,0 +1,11 @@
+vcs:
+  type: git
+agents:
+  available:
+  - claude
+  - gemini
+  - cursor
+  - codex
+  selection:
+    preferred_implementer: codex
+    preferred_reviewer: claude
