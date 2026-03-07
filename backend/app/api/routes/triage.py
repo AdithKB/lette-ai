@@ -1,7 +1,12 @@
 import uuid
 from fastapi import APIRouter, Depends, BackgroundTasks
-from backend.app.schemas.api.triage import TriageExecutionResponse
+from backend.app.schemas.api.triage import (
+    MultiAgentOutreachRequest,
+    MultiAgentOutreachResponse,
+    TriageExecutionResponse,
+)
 from backend.app.workflows.triage import run_triage
+from backend.app.workflows.multi_agent import run_multi_agent_outreach
 
 router = APIRouter(prefix="/v1/threads", tags=["triage"])
 
@@ -18,4 +23,27 @@ def run_thread_triage(
     return TriageExecutionResponse(
         workflow_run_id=workflow_run_id,
         status="accepted"
+    )
+
+
+@router.post("/{thread_id}/outreach", response_model=MultiAgentOutreachResponse)
+def run_thread_outreach(
+    thread_id: uuid.UUID,
+    request: MultiAgentOutreachRequest,
+):
+    final_state = run_multi_agent_outreach(
+        thread_id=thread_id,
+        auto_send=request.auto_send,
+        max_recipients=request.max_recipients,
+    )
+    sift_result = final_state.get("sift_result")
+    outreach_result = final_state.get("outreach_result")
+    return MultiAgentOutreachResponse(
+        workflow_run_id=final_state["workflow_run_id"],
+        status="completed" if not final_state.get("errors") else "failed",
+        urgency=getattr(sift_result, "urgency", None),
+        sift_summary=getattr(sift_result, "summary", None),
+        drafts=getattr(outreach_result, "drafts", []),
+        sent_messages=final_state.get("dispatch_results", []),
+        errors=final_state.get("errors", []),
     )
