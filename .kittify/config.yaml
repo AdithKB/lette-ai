@@ -9,3 +9,7 @@ agents:
   selection:
     preferred_implementer: codex
     preferred_reviewer: claude
+project:
+  uuid: 8938afc0-b010-4d6e-924c-aac8db3d4030
+  slug: lette-challenge
+  node_id: f517e89ef941

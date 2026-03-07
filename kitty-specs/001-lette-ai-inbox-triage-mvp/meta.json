@@ -2,8 +2,10 @@
   "feature_number": "001",
   "slug": "001-lette-ai-inbox-triage-mvp",
   "feature_slug": "001-lette-ai-inbox-triage-mvp",
-  "friendly_name": "lette ai inbox triage mvp",
+  "friendly_name": "Lette AI Communication Triage Core",
   "mission": "software-dev",
+  "source_description": "### Lette AI\n\nProperty managers deal with large volumes of communication from tenants, landlords, contractors, and prospects, often in messy, unstructured formats.\n\nYour challenge is to build a system that helps process that communication intelligently by:\n\n- identifying who messages are from\n- understanding context across threads\n- assessing urgency\n- surfacing clear recommended actions\n\nThe goal is to help a property manager quickly understand what matters most and what they should do next",
   "target_branch": "main",
-  "created_at": "2026-03-07T13:12:14.534765+00:00"
+  "created_at": "2026-03-07T13:12:14.534765+00:00",
+  "vcs": "git"
 }
