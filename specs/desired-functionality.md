@@ -69,18 +69,18 @@ This defines the main domain objects Lette AI should recognize and link when pro
 5. Thread (conversation grouping across messages)
 6. Message (single inbound/outbound communication item)
 7. Attachment / Document (PDF, DOCX, image, etc.)
-8. Issue / Case (normalized problem record, e.g., maintenance, payment dispute)
-9. Action Recommendation (AI-proposed next step, owner, due target)
-10. Urgency / Risk Assessment (priority level + risk tags + rationale)
-11. Assignment (who owns follow-up)
-12. Status (new, in-progress, waiting, resolved)
+8. Lease / Tenancy (contractual relationship, terms, dates, obligations)
+9. Issue / Case (normalized problem record, e.g., maintenance, payment dispute)
+10. Action Recommendation (AI-proposed next step, owner, due target)
+11. Urgency / Risk Assessment (priority level + risk tags + rationale)
+12. Assignment (who owns follow-up)
+13. Status (new, in-progress, waiting, resolved)
 
 #### Optional / likely v1.5+ entities
 1. Work Order (vendor dispatch and maintenance execution)
-2. Lease / Tenancy
-3. Payment / Arrears event
-4. SLA Policy (portfolio-specific response targets)
-5. Compliance Event (habitability, legal deadline, safety incident)
+2. Payment / Arrears event
+3. SLA Policy (portfolio-specific response targets)
+4. Compliance Event (habitability, legal deadline, safety incident)
 
 ### Desired Functionality (What + Why)
 
