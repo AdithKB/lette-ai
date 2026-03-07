@@ -1,5 +1,5 @@
 import axios from 'axios'
-import type { TriageResult, AuditLogEntry, OutreachRequest, OutreachResponse, ThreadDetail } from '../types'
+import type { TriageResult, AuditLogEntry, OutreachRequest, OutreachResponse, ThreadDetail, ProcessMessageResponse } from '../types'
 
 const api = axios.create({
   baseURL: 'http://localhost:8000',
@@ -51,8 +51,8 @@ export async function runThreadOutreach(threadId: string, payload: OutreachReque
 
 // --- Demo triage endpoints ---
 
-export async function processMessage(message: string, propertyId: string): Promise<TriageResult> {
-  const { data } = await api.post<TriageResult>('/api/messages/process', {
+export async function processMessage(message: string, propertyId: string): Promise<ProcessMessageResponse> {
+  const { data } = await api.post<ProcessMessageResponse>('/api/messages/process', {
     message,
     property_id: propertyId,
   })

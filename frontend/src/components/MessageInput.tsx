@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Send, Loader2 } from 'lucide-react'
 import { cn } from '../lib/cn'
 
 interface MessageInputProps {
   onSend: (message: string, propertyId: string) => void
   isProcessing: boolean
+  externalValue?: string
+  onExternalValueConsumed?: () => void
 }
 
 const properties = [
@@ -15,9 +17,16 @@ const properties = [
   { id: 'prop_005', name: 'Thornbury Village' },
 ]
 
-export function MessageInput({ onSend, isProcessing }: MessageInputProps) {
+export function MessageInput({ onSend, isProcessing, externalValue, onExternalValueConsumed }: MessageInputProps) {
   const [message, setMessage] = useState('')
   const [propertyId, setPropertyId] = useState('prop_001')
+
+  useEffect(() => {
+    if (externalValue) {
+      setMessage(externalValue)
+      onExternalValueConsumed?.()
+    }
+  }, [externalValue, onExternalValueConsumed])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -43,7 +52,7 @@ export function MessageInput({ onSend, isProcessing }: MessageInputProps) {
           type="text"
           value={message}
           onChange={e => setMessage(e.target.value)}
-          placeholder="Paste or type an inbound message to triage..."
+          placeholder="Paste a message to triage, or ask a question about your properties..."
           disabled={isProcessing}
           className="flex-1 text-sm bg-slate-50 border border-slate-200 rounded-lg px-4 py-2 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-lette-blue/25 focus:border-lette-blue disabled:opacity-50"
         />
@@ -61,12 +70,12 @@ export function MessageInput({ onSend, isProcessing }: MessageInputProps) {
           {isProcessing ? (
             <>
               <Loader2 size={16} className="animate-spin" />
-              Triaging...
+              Processing...
             </>
           ) : (
             <>
               <Send size={16} />
-              Triage
+              Send
             </>
           )}
         </button>
