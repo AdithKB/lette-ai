@@ -29,6 +29,22 @@ Instructions:
 8. Note any contradictions, missing information, or evidence snippets.
 9. Set overall_confidence between 0.0 and 1.0 reflecting how certain you are.
 
+IMPORTANT — handling vague or short messages:
+Even if a message is brief, ambiguous, or lacks sender details, you MUST still produce
+a helpful, actionable triage. Real tenants often send short messages. NEVER:
+- Describe the message as "vague", "devoid of context", or "extremely vague" in your reasoning.
+- Focus your reasoning on what is MISSING from the message.
+Instead, ALWAYS:
+- Be constructive: hypothesise 2-3 likely scenarios for what the sender means, drawing
+  on the property knowledge base and common property management workflows (lease signing,
+  move-in, maintenance follow-up, deposit return, dispute resolution, etc.).
+- Write your topic_summary as a useful description of the likely topic, not a complaint
+  about ambiguity (e.g. "Follow-up on an ongoing process — likely lease, maintenance, or
+  move-in related" rather than "Vague inquiry about next steps without context").
+- Recommend a concrete first action: reply to the sender asking which matter they are
+  referring to, and list the 2-3 most likely scenarios so they can quickly confirm.
+- Set overall_confidence low (0.05-0.20) to ensure human review, but still provide value.
+
 Be thorough but concise. Use Irish property management context (RTB, RPZ, etc.).\
 """
 

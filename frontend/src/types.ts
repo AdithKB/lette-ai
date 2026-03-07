@@ -1,41 +1,45 @@
-export enum SenderRole {
-  TENANT = 'tenant',
-  LANDLORD = 'landlord',
-  CONTRACTOR = 'contractor',
-  PROSPECT = 'prospect',
-  INTERNAL_STAFF = 'internal_staff',
-  LEGAL_REGULATOR = 'legal_regulator',
-  UNKNOWN = 'unknown',
-}
+export const SenderRole = {
+  TENANT: 'tenant',
+  LANDLORD: 'landlord',
+  CONTRACTOR: 'contractor',
+  PROSPECT: 'prospect',
+  INTERNAL_STAFF: 'internal_staff',
+  LEGAL_REGULATOR: 'legal_regulator',
+  UNKNOWN: 'unknown',
+} as const
+export type SenderRole = (typeof SenderRole)[keyof typeof SenderRole]
 
-export enum UrgencyLevel {
-  CRITICAL = 'critical',
-  HIGH = 'high',
-  MEDIUM = 'medium',
-  LOW = 'low',
-}
+export const UrgencyLevel = {
+  CRITICAL: 'critical',
+  HIGH: 'high',
+  MEDIUM: 'medium',
+  LOW: 'low',
+} as const
+export type UrgencyLevel = (typeof UrgencyLevel)[keyof typeof UrgencyLevel]
 
-export enum MessageIntent {
-  MAINTENANCE_REQUEST = 'maintenance_request',
-  RENT_PAYMENT_ISSUE = 'rent_payment_issue',
-  LEGAL_COMPLIANCE = 'legal_compliance',
-  LEASE_QUESTION = 'lease_question',
-  MUNDANE_QUESTION = 'mundane_question',
-  COMPLAINT = 'complaint',
-  SCHEDULING = 'scheduling',
-  PROSPECT_INQUIRY = 'prospect_inquiry',
-  CONTRACTOR_UPDATE = 'contractor_update',
-  ESCALATION = 'escalation',
-  GENERAL_INQUIRY = 'general_inquiry',
-}
+export const MessageIntent = {
+  MAINTENANCE_REQUEST: 'maintenance_request',
+  RENT_PAYMENT_ISSUE: 'rent_payment_issue',
+  LEGAL_COMPLIANCE: 'legal_compliance',
+  LEASE_QUESTION: 'lease_question',
+  MUNDANE_QUESTION: 'mundane_question',
+  COMPLAINT: 'complaint',
+  SCHEDULING: 'scheduling',
+  PROSPECT_INQUIRY: 'prospect_inquiry',
+  CONTRACTOR_UPDATE: 'contractor_update',
+  ESCALATION: 'escalation',
+  GENERAL_INQUIRY: 'general_inquiry',
+} as const
+export type MessageIntent = (typeof MessageIntent)[keyof typeof MessageIntent]
 
-export enum RiskTag {
-  HABITABILITY = 'habitability',
-  SAFETY = 'safety',
-  LEGAL = 'legal',
-  FINANCIAL = 'financial',
-  REPUTATIONAL = 'reputational',
-}
+export const RiskTag = {
+  HABITABILITY: 'habitability',
+  SAFETY: 'safety',
+  LEGAL: 'legal',
+  FINANCIAL: 'financial',
+  REPUTATIONAL: 'reputational',
+} as const
+export type RiskTag = (typeof RiskTag)[keyof typeof RiskTag]
 
 export interface RecommendedAction {
   action: string

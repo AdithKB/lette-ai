@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useCallback } from 'react'
 import './index.css'
 import { Sidebar } from './components/Sidebar'
 import { TriageQueue } from './components/TriageQueue'
@@ -17,6 +17,7 @@ export default function App() {
   const [selectedResult, setSelectedResult] = useState<TriageResult | null>(null)
   const [liveResults, setLiveResults] = useState<TriageResult[]>([])
   const [isProcessing, setIsProcessing] = useState(false)
+  const [filters, setFilters] = useState<any>({})
 
   // Combine live + mock results for display
   const allResults = [...liveResults, ...mockTriageResults]
@@ -50,6 +51,7 @@ export default function App() {
         totalItems={allResults.length}
         criticalCount={allResults.filter(r => r.urgency === 'critical').length}
         reviewCount={allResults.filter(r => r.overall_confidence < autonomyThreshold).length}
+        agingCount={0}
         selectedPropertyName={selectedResult?.property_name ?? null}
       />
 
@@ -68,6 +70,8 @@ export default function App() {
                 autonomyThreshold={autonomyThreshold}
                 onSelectResult={setSelectedResult}
                 selectedId={selectedResult?.id ?? null}
+                filters={filters}
+                onFilterChange={setFilters}
               />
             ) : (
               <AuditLog autonomyThreshold={autonomyThreshold} />
