@@ -8,6 +8,8 @@ from backend.app.domain.enums import UrgencyLevel
 
 def test_triage_output_schema_valid():
     data = {
+        "topic": "maintenance",
+        "intent": "report_issue",
         "sender_classification": {"type": "tenant"},
         "extracted_entities": {"unit": "101"},
         "urgency": UrgencyLevel.MEDIUM,

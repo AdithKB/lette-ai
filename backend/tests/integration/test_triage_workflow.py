@@ -62,6 +62,8 @@ def test_trigger_triage_workflow(client, triage_test_data, mock_llm):
     thread = triage_test_data
     
     expected_output = TriageOutputSchema(
+        topic="maintenance",
+        intent="emergency_report",
         sender_classification={"type": "tenant", "intent": "emergency"},
         extracted_entities={"issue": "burst pipe"},
         urgency=UrgencyLevel.CRITICAL,
@@ -92,6 +94,8 @@ def test_workflow_logic_and_persistence(db, triage_test_data, mock_llm):
     from backend.app.workflows.triage.graph import run_triage
     
     expected_output = TriageOutputSchema(
+        topic="maintenance",
+        intent="emergency_report",
         sender_classification={"type": "tenant", "intent": "emergency"},
         extracted_entities={"issue": "burst pipe"},
         urgency=UrgencyLevel.CRITICAL,
