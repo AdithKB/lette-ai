@@ -1,9 +1,12 @@
 ---
 work_package_id: WP04
 title: Triage Workflow and Observability
-lane: planned
+lane: "doing"
 dependencies:
 - WP02
+base_branch: main
+base_commit: 0b9f00bd9a0e1022074af5c173496c86477416e7
+created_at: '2026-03-07T15:56:17.710289+00:00'
 subtasks:
 - T016
 - T017
@@ -14,7 +17,7 @@ subtasks:
 phase: Phase 3 - AI Workflow and Observability Layer
 assignee: ''
 agent: ''
-shell_pid: ''
+shell_pid: "79050"
 review_status: ''
 reviewed_by: ''
 review_feedback: ''
