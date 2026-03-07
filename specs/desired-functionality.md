@@ -17,7 +17,8 @@ Property managers receive communication across channels (email, SMS, portal note
 2. Understand context across message threads and historical interactions.
 3. Assess urgency and operational risk in a reliable, explainable way.
 4. Surface recommended actions that make the next step obvious.
-5. Give managers confidence in AI output through traceable reasoning and source links.
+5. Answering mundane questions on the property managers behalf, like "What is the rent for this property?, What is the WiFi password?, Is there a Dunnes Nearby?, How do I get in touch with the receptionist/security?" 
+6. Give property managers confidence in AI output through traceable reasoning and source links.
 
 ## Non-Goals (Initial)
 1. Fully autonomous outbound communication without human approval.
