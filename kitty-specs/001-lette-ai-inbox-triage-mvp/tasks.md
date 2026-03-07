@@ -288,3 +288,8 @@
 | T031 | Test workflow execution and traces | WP06 | P1 | No |
 | T032 | Test status/override/audit flows | WP06 | P1 | No |
 | T033 | Validate quickstart and CI-ready commands | WP06 | P1 | No |
+
+<!-- status-model:start -->
+## Canonical Status (Generated)
+- WP01: for_review
+<!-- status-model:end -->
