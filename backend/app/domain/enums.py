@@ -8,8 +8,19 @@ class ActorType(str, Enum):
     PROSPECT = "prospect"
     INTERNAL = "internal"
     LEGAL = "legal"
-    SYSTEM = "SYSTEM"
+    SYSTEM = "system"
+    EXTERNAL = "external"
     UNKNOWN = "unknown"
+
+class ActorResolutionStatus(str, Enum):
+    RESOLVED = "resolved"
+    AMBIGUOUS = "ambiguous"
+    UNKNOWN = "unknown"
+
+
+class ActorResolutionSource(str, Enum):
+    AUTOMATED = "automated"
+    MANUAL_CORRECTION = "manual_correction"
 
 
 class UrgencyLevel(str, Enum):
@@ -61,6 +72,22 @@ class IngestionStatus(str, Enum):
     PROCESSING = "processing"
     COMPLETED = "completed"
     FAILED = "failed"
+
+
+class MessageSourceLabel(str, Enum):
+    EMAIL = "email"
+    SMS = "sms"
+    PORTAL = "portal"
+    CALL_TRANSCRIPT = "call_transcript"
+    MANUAL = "manual"
+
+
+class IntakeStatus(str, Enum):
+    RECEIVED = "received"
+    PARTIAL_INTAKE = "partial_intake"
+    REJECTED = "rejected"
+    DUPLICATE = "duplicate"
+    QUARANTINED = "quarantined"
 
 
 class EvidenceKind(str, Enum):

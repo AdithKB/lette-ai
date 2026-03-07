@@ -10,6 +10,7 @@ from .assessment import Assessment, AssessmentEvidence
 from .recommended_action import RecommendedAction
 from .override import Override
 from .audit_event import AuditEvent
+from .intake_event import IntakeEvent
 
 __all__ = [
     "Property",
@@ -25,4 +26,5 @@ __all__ = [
     "RecommendedAction",
     "Override",
     "AuditEvent",
+    "IntakeEvent",
 ]

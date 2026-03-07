@@ -11,8 +11,10 @@ class ActorRepository(BaseRepository[Actor]):
     def __init__(self, db: Session):
         super().__init__(Actor, db)
 
-    def get_by_email(self, email: str) -> Optional[Actor]:
+    def get_by_email(self, email: str, property_id: Optional[uuid.UUID] = None) -> Optional[Actor]:
         query = select(self.model).where(self.model.email == email)
+        if property_id:
+            query = query.where(self.model.property_id == property_id)
         return self.db.scalars(query).first()
 
     def get_by_property(self, property_id: uuid.UUID) -> List[Actor]:

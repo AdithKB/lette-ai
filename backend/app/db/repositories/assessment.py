@@ -25,13 +25,19 @@ class AssessmentRepository(BaseRepository[Assessment]):
         assessment = Assessment(
             thread_id=thread_id,
             workflow_run_id=workflow_run_id,
+            topic=result.topic,
+            intent=result.intent,
             sender_classification_json=result.sender_classification,
             structured_extraction_json=result.extracted_entities,
             urgency_level=result.urgency,
             risk_tags_json=result.risk_tags,
             summary_text=result.summary,
             rationale_text=result.rationale,
+            missing_information_json=result.missing_information,
+            contradictions_json=result.contradictions,
             policy_flags_json=result.policy_flags,
+            confidence_score=result.confidence_score,
+            review_required=result.review_required,
         )
         self.db.add(assessment)
         self.db.flush() # Get assessment.id
@@ -41,8 +47,8 @@ class AssessmentRepository(BaseRepository[Assessment]):
             action = RecommendedAction(
                 assessment_id=assessment.id,
                 action_text=f"{ra.action_type}: {ra.description}",
-                suggested_owner=ra.metadata.get("suggested_owner"),
-                target_response_window=ra.metadata.get("target_response_window"),
+                suggested_owner=ra.suggested_owner,
+                target_response_window=ra.due_target,
             )
             self.db.add(action)
 

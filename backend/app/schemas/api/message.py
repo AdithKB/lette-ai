@@ -8,6 +8,7 @@ from backend.app.schemas.shared.common import BaseDomainModel
 
 class MessageBase(BaseModel):
     external_id: Optional[str] = None
+    property_id: Optional[uuid.UUID] = None
     thread_id: uuid.UUID
     thread_position: Optional[int] = None
     sent_at: Optional[datetime] = None

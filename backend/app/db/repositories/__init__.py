@@ -7,6 +7,7 @@ from .thread import ThreadRepository
 from .unit import UnitRepository
 from .assessment import AssessmentRepository
 from .override import OverrideRepository
+from .intake_event import IntakeEventRepository
 
 __all__ = [
     "ActorRepository",
@@ -18,4 +19,5 @@ __all__ = [
     "UnitRepository",
     "AssessmentRepository",
     "OverrideRepository",
+    "IntakeEventRepository",
 ]

@@ -1,7 +1,8 @@
+import uuid
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, List, Optional
 
-from sqlalchemy import String, JSON, DateTime, Enum as SQLEnum
+from sqlalchemy import String, JSON, DateTime, Enum as SQLEnum, ForeignKey, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.app.db.base import Base, IDMixin, TimestampMixin
@@ -18,6 +19,7 @@ class Thread(Base, IDMixin, TimestampMixin):
     __tablename__ = "threads"
 
     external_thread_id: Mapped[Optional[str]] = mapped_column(String, index=True)
+    property_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid, ForeignKey("properties.id"), index=True)
     current_status: Mapped[str] = mapped_column(String, default="active")
     summary_text: Mapped[Optional[str]] = mapped_column(String)
     latest_message_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
@@ -26,6 +28,7 @@ class Thread(Base, IDMixin, TimestampMixin):
     unresolved_items_json: Mapped[Optional[list]] = mapped_column(JSON, default=list)
 
     # Relationships
+    property: Mapped[Optional["Property"]] = relationship("Property")
     messages: Mapped[List["Message"]] = relationship("Message", back_populates="thread", cascade="all, delete-orphan")
     cases: Mapped[List["Case"]] = relationship("Case", back_populates="primary_thread")
     assessments: Mapped[List["Assessment"]] = relationship("Assessment", back_populates="thread")
