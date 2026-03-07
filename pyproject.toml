@@ -4,4 +4,13 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "langchain>=1.2.10",
+    "langfuse>=3.14.5",
+    "langgraph>=1.0.10",
+    "pandas>=3.0.1",
+    "spec-kitty-cli",
+]
+
+[tool.uv.sources]
+spec-kitty-cli = { git = "https://github.com/Priivacy-ai/spec-kitty.git", rev = "v2.0.4" }
