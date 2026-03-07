@@ -7,6 +7,7 @@ Contains both:
 
 import uuid
 from datetime import datetime
+from enum import Enum
 from typing import Dict, Any, List, Literal, Optional
 
 from pydantic import BaseModel, Field
@@ -138,3 +139,32 @@ class ProcessMessageRequest(BaseModel):
 
     message: str
     property_id: str
+
+
+class MessageMode(str, Enum):
+    TRIAGE = "triage"
+    QUESTION = "question"
+
+
+class AnswerSource(BaseModel):
+    """A source cited in the AI answer."""
+    type: str  # "knowledge_base", "triage_result", "audit_log"
+    summary: str
+
+
+class AnswerResult(BaseModel):
+    """Response for manager Q&A questions."""
+    id: str = Field(default_factory=lambda: f"ans-{uuid.uuid4().hex[:8]}")
+    mode: Literal["question"] = "question"
+    answer: str
+    sources: list[AnswerSource] = Field(default_factory=list)
+    suggested_followups: list[str] = Field(default_factory=list)
+    property_name: str
+    timestamp: str = Field(default_factory=lambda: datetime.utcnow().isoformat() + "Z")
+
+
+class ProcessMessageResponse(BaseModel):
+    """Union response — wraps either a TriageResult or AnswerResult."""
+    mode: str  # "triage" or "question"
+    triage: Optional[TriageResult] = None
+    answer: Optional[AnswerResult] = None

@@ -166,3 +166,24 @@ export interface ThreadDetail {
     rationale: string
   }>
 }
+
+export interface AnswerSource {
+  type: string
+  summary: string
+}
+
+export interface AnswerResult {
+  id: string
+  mode: 'question'
+  answer: string
+  sources: AnswerSource[]
+  suggested_followups: string[]
+  property_name: string
+  timestamp: string
+}
+
+export interface ProcessMessageResponse {
+  mode: 'triage' | 'question'
+  triage: TriageResult | null
+  answer: AnswerResult | null
+}
