@@ -185,12 +185,12 @@
 **Requirement Refs**: FR-014, FR-015, NFR-001, NFR-003, NFR-004, NFR-005, NFR-006, C-006
 
 ### Included Subtasks
-- [ ] T028 Build pytest fixtures for app startup, database lifecycle, seed loading, and HTTP clients in `backend/tests/`.
-- [ ] T029 Write integration tests for service boot, migrations, health/readiness, and dataset ingestion.
-- [ ] T030 Write integration tests for queue and detail endpoints using imported data.
-- [ ] T031 Write integration tests for workflow execution, persisted assessments, and LangFuse trace plumbing.
-- [ ] T032 Write integration tests for case status updates, overrides, and audit-history retrieval.
-- [ ] T033 Validate and update `kitty-specs/001-lette-ai-inbox-triage-mvp/quickstart.md` plus CI-ready commands for the composed stack.
+- [x] T028 Build pytest fixtures for app startup, database lifecycle, seed loading, and HTTP clients in `backend/tests/`.
+- [x] T029 Write integration tests for service boot, migrations, health/readiness, and dataset ingestion.
+- [x] T030 Write integration tests for queue and detail endpoints using imported data.
+- [x] T031 Write integration tests for workflow execution, persisted assessments, and LangFuse trace plumbing.
+- [x] T032 Write integration tests for case status updates, overrides, and audit-history retrieval.
+- [x] T033 Validate and update `kitty-specs/001-lette-ai-inbox-triage-mvp/quickstart.md` plus CI-ready commands for the composed stack.
 
 ### Implementation Notes
 - Prefer end-to-end boundary coverage over broad unit-test fanout.
