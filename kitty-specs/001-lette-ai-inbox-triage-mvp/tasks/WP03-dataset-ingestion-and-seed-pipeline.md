@@ -1,9 +1,12 @@
 ---
 work_package_id: WP03
 title: Dataset Ingestion and Seed Pipeline
-lane: planned
+lane: "doing"
 dependencies:
 - WP02
+base_branch: 001-lette-ai-inbox-triage-mvp-WP02
+base_commit: 8cee9ca1cf013a82d7403a3cb61a9eeced0eab67
+created_at: '2026-03-07T15:43:48.046094+00:00'
 subtasks:
 - T011
 - T012
@@ -13,7 +16,7 @@ subtasks:
 phase: Phase 2 - Persistence and Domain Layer
 assignee: ''
 agent: ''
-shell_pid: ''
+shell_pid: "69668"
 review_status: ''
 reviewed_by: ''
 review_feedback: ''
