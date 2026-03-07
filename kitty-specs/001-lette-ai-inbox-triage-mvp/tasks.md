@@ -121,12 +121,12 @@
 **Requirement Refs**: FR-009, FR-010, FR-011, FR-015, NFR-005, NFR-006, C-002, C-005
 
 ### Included Subtasks
-- [ ] T016 Build model provider configuration and LangChain integration adapters in `backend/app/workflows/` and `backend/app/core/`.
-- [ ] T017 Define typed LangGraph state, workflow input schemas, and workflow output schemas in `backend/app/schemas/workflow/`.
-- [ ] T018 Implement the first triage graph nodes for context loading, structured extraction, urgency assessment, and recommendation generation in `backend/app/workflows/triage/`.
-- [ ] T019 Persist workflow outputs, evidence references, and workflow run identifiers through domain services and repositories.
-- [ ] T020 [P] Instrument LangFuse traces, metadata, and failure capture for every workflow run.
-- [ ] T021 Add fail-closed validation and error surfacing for invalid model outputs.
+- [x] T016 Build model provider configuration and LangChain integration adapters in `backend/app/workflows/` and `backend/app/core/`.
+- [x] T017 Define typed LangGraph state, workflow input schemas, and workflow output schemas in `backend/app/schemas/workflow/`.
+- [x] T018 Implement the first triage graph nodes for context loading, structured extraction, urgency assessment, and recommendation generation in `backend/app/workflows/triage/`.
+- [x] T019 Persist workflow outputs, evidence references, and workflow run identifiers through domain services and repositories.
+- [x] T020 [P] Instrument LangFuse traces, metadata, and failure capture for every workflow run.
+- [x] T021 Add fail-closed validation and error surfacing for invalid model outputs.
 
 ### Implementation Notes
 - Keep the workflow boundary typed at entry and exit.
