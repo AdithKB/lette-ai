@@ -14,7 +14,7 @@ subtasks:
 - T005
 phase: Phase 1 - Repository and Runtime Skeleton
 assignee: ''
-agent: ''
+agent: "codex"
 shell_pid: "32521"
 review_status: ''
 reviewed_by: ''
@@ -147,3 +147,4 @@ source /home/maksym/Work/proj/lette_challenge/.venv/bin/activate && spec-kitty i
 ## Activity Log
 
 - 2026-03-07T15:12:36Z – system – lane=planned – Prompt created.
+- 2026-03-07T15:22:18Z – codex – shell_pid=32521 – lane=doing – Assigned agent via workflow command
