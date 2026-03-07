@@ -19,15 +19,32 @@ def get_thread_detail(
     if not thread:
         raise HTTPException(status_code=404, detail="Thread not found")
         
+    ordered_messages = sorted(thread.messages, key=lambda m: m.sent_at)
     messages = [
         MessageRecord(
             id=m.id,
             sent_at=m.sent_at,
-            sender_display=str(m.sender_actor_id or "unknown"),
+            sender_display=(
+                m.sender_actor.display_name
+                if m.sender_actor and m.sender_actor.display_name
+                else (
+                    m.sender_actor.email
+                    if m.sender_actor and m.sender_actor.email
+                    else (
+                        "Lette AI Agent"
+                        if (m.sender_hints_json or {}).get("origin") == "agent_outreach"
+                        else "unknown"
+                    )
+                )
+            ),
             subject=m.subject,
-            body=m.body
+            body=m.body,
+            source_label=m.source_label,
+            direction="outbound" if (m.sender_hints_json or {}).get("origin") == "agent_outreach" else "inbound",
+            to_recipients=m.to_recipients_json or [],
+            cc_recipients=m.cc_recipients_json or [],
         )
-        for m in thread.messages
+        for m in ordered_messages
     ]
     
     assessments = [

@@ -1,9 +1,10 @@
 import { cn } from '../lib/cn'
 import { mockAuditLog } from '../mockData'
 import { ScrollText, ShieldCheck, Eye } from 'lucide-react'
+import { defaultResponseApproved, getTrustedActionsLabel } from '../lib/trustedActions'
 
 interface AuditLogProps {
-  autonomyThreshold: number
+  trustedActionsLevel: number
 }
 
 const urgencyDot: Record<string, string> = {
@@ -13,12 +14,12 @@ const urgencyDot: Record<string, string> = {
   low: 'bg-green-500',
 }
 
-export function AuditLog({ autonomyThreshold }: AuditLogProps) {
-  // Recompute routing based on current threshold
+export function AuditLog({ trustedActionsLevel }: AuditLogProps) {
+  // Recompute routing based on current trusted policy
   const entries = mockAuditLog.map(entry => ({
     ...entry,
-    autonomy_threshold_at_decision: autonomyThreshold,
-    routing_decision: (entry.confidence_score >= autonomyThreshold
+    autonomy_threshold_at_decision: trustedActionsLevel,
+    routing_decision: (defaultResponseApproved(trustedActionsLevel, entry.sender_role)
       ? 'AUTO_TRIAGED'
       : 'HUMAN_REVIEW_REQUIRED') as 'AUTO_TRIAGED' | 'HUMAN_REVIEW_REQUIRED',
   }))
@@ -44,7 +45,7 @@ export function AuditLog({ autonomyThreshold }: AuditLogProps) {
               <th className="text-left px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Intent</th>
               <th className="text-center px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Urgency</th>
               <th className="text-center px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Confidence</th>
-              <th className="text-center px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Threshold</th>
+              <th className="text-center px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Trusted Level</th>
               <th className="text-left px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Routing</th>
               <th className="text-left px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Risk</th>
               <th className="text-left px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Action</th>
@@ -81,15 +82,12 @@ export function AuditLog({ autonomyThreshold }: AuditLogProps) {
                   </span>
                 </td>
                 <td className="px-4 py-3 text-center">
-                  <span className={cn(
-                    'font-mono text-xs font-bold',
-                    entry.confidence_score >= autonomyThreshold ? 'text-green-600' : 'text-amber-600'
-                  )}>
+                  <span className={cn('font-mono text-xs font-bold text-slate-600')}>
                     {entry.confidence_score.toFixed(2)}
                   </span>
                 </td>
                 <td className="px-4 py-3 text-center font-mono text-xs text-slate-400">
-                  {autonomyThreshold.toFixed(2)}
+                  L{trustedActionsLevel}
                 </td>
                 <td className="px-4 py-3">
                   {entry.routing_decision === 'AUTO_TRIAGED' ? (
@@ -123,7 +121,7 @@ export function AuditLog({ autonomyThreshold }: AuditLogProps) {
 
       <div className="mt-4 flex items-center gap-2 text-[11px] text-slate-400">
         <ShieldCheck size={14} />
-        <span>All entries are append-only. No records have been modified or deleted.</span>
+        <span>Policy: {getTrustedActionsLabel(trustedActionsLevel)}. All entries are append-only.</span>
       </div>
     </div>
   )

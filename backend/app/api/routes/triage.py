@@ -38,6 +38,8 @@ def run_thread_outreach(
         thread_id=thread_id,
         auto_send=request.auto_send,
         max_recipients=request.max_recipients,
+        user_request=request.user_request,
+        selected_recipients=request.selected_recipients,
         metadata={"db": db},
     )
     sift_result = final_state.get("sift_result")

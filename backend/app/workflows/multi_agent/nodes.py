@@ -9,7 +9,7 @@ from backend.app.db.models.actor import Actor
 from backend.app.db.models.message import Message
 from backend.app.db.models.thread import Thread
 from backend.app.db.session import SessionLocal
-from backend.app.domain.enums import ActorType
+from backend.app.domain.enums import ActorType, MessageSourceLabel, IntakeStatus
 from backend.app.schemas.workflow.multi_agent import (
     DataSifterOutput,
     DispatchRecord,
@@ -86,7 +86,9 @@ def data_sifter_agent(state: MultiAgentState) -> Dict[str, Any]:
         content=(
             "You are the Data Sifter agent. "
             "Review the thread and identify actionable outreach opportunities "
-            "to potential clients or contractors. Return strict structured output."
+            "to potential clients or contractors. Return strict structured output.\n"
+            "If the issue is maintenance/repairs (for example broken tap, leak, heating fault), "
+            "you should usually set needs_outreach=true and include a contractor outreach finding."
         )
     )
     messages = [prompt] + state["messages"]
@@ -113,11 +115,21 @@ def outreach_agent(state: MultiAgentState) -> Dict[str, Any]:
         f"- recipient={item.recipient}, target_type={item.target_type}, rationale={item.rationale}"
         for item in sift_result.findings[: state["max_recipients"]]
     ]
+    thread_context = state.get("thread_context", {})
+    user_request = state.get("user_request")
+    user_instruction_block = (
+        f"\nManager request to honor:\n{user_request.strip()}\n"
+        if user_request and user_request.strip()
+        else ""
+    )
     prompt = SystemMessage(
         content=(
             "You are the Outreach agent. Draft concise, professional outreach messages.\n"
             "Drafts should be practical and tied to the finding rationale.\n"
+            f"Thread summary: {thread_context.get('thread_summary')}\n"
+            f"Property: {thread_context.get('property_name')}\n"
             f"Findings:\n{chr(10).join(findings_payload)}"
+            f"{user_instruction_block}"
         )
     )
     try:
@@ -137,6 +149,13 @@ def dispatch_messages(state: MultiAgentState) -> Dict[str, Any]:
     if not state["auto_send"]:
         return {"dispatch_results": []}
 
+    selected_recipients = set(state.get("selected_recipients", []))
+    drafts_to_send = [
+        draft
+        for draft in outreach.drafts
+        if not selected_recipients or draft.recipient in selected_recipients
+    ]
+    db = state.get("metadata", {}).get("db")
     now = datetime.now(timezone.utc)
     dispatched = [
         DispatchRecord(
@@ -144,8 +163,48 @@ def dispatch_messages(state: MultiAgentState) -> Dict[str, Any]:
             channel=draft.channel,
             status="sent",
             sent_at=now,
+            subject=draft.subject,
         )
-        for draft in outreach.drafts
+        for draft in drafts_to_send
     ]
+    if db is not None and drafts_to_send:
+        thread = db.get(Thread, state["thread_id"])
+        max_position = (
+            db.scalar(
+                select(Message.thread_position)
+                .where(Message.thread_id == state["thread_id"])
+                .order_by(Message.thread_position.desc())
+                .limit(1)
+            )
+            or 0
+        )
+        for idx, draft in enumerate(drafts_to_send, start=1):
+            outbound_message = Message(
+                thread_id=state["thread_id"],
+                property_id=thread.property_id if thread else None,
+                thread_position=max_position + idx,
+                sent_at=now,
+                sender_actor_id=None,
+                to_recipients_json=[draft.recipient],
+                cc_recipients_json=[],
+                subject=draft.subject,
+                body=draft.body,
+                source_label=MessageSourceLabel.MANUAL.value,
+                intake_status=IntakeStatus.RECEIVED.value,
+                sender_hints_json={
+                    "origin": "agent_outreach",
+                    "channel": draft.channel,
+                    "target_type": draft.target_type,
+                },
+                raw_payload_json={
+                    "workflow_run_id": state["workflow_run_id"],
+                    "auto_send": state["auto_send"],
+                },
+            )
+            db.add(outbound_message)
+            db.flush()
+            dispatched[idx - 1].message_id = outbound_message.id
+        if thread is not None:
+            thread.latest_message_at = now
+        db.commit()
     return {"dispatch_results": dispatched}
-

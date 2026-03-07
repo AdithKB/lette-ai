@@ -1,5 +1,5 @@
 import axios from 'axios'
-import type { TriageResult, AuditLogEntry } from '../types'
+import type { TriageResult, AuditLogEntry, OutreachRequest, OutreachResponse, ThreadDetail } from '../types'
 
 const api = axios.create({
   baseURL: 'http://localhost:8000',
@@ -33,10 +33,20 @@ export async function fetchCaseDetail(caseId: string) {
   return res.json()
 }
 
-export async function fetchThreadDetail(threadId: string) {
+export async function fetchThreadDetail(threadId: string): Promise<ThreadDetail> {
   const res = await fetch(`${API_BASE}/threads/${threadId}`)
   if (!res.ok) throw new Error('Failed to fetch thread detail')
   return res.json()
+}
+
+export async function runThreadOutreach(threadId: string, payload: OutreachRequest): Promise<OutreachResponse> {
+  const { data } = await api.post<OutreachResponse>(`${API_BASE}/threads/${threadId}/outreach`, {
+    auto_send: payload.auto_send,
+    max_recipients: payload.max_recipients ?? 3,
+    user_request: payload.user_request ?? null,
+    selected_recipients: payload.selected_recipients ?? [],
+  })
+  return data
 }
 
 // --- Demo triage endpoints ---

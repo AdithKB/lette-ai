@@ -1,6 +1,7 @@
 import { cn } from '../lib/cn'
 import type { TriageResult } from '../types'
 import { UrgencyLevel } from '../types'
+import { defaultResponseApproved } from '../lib/trustedActions'
 import {
   AlertTriangle,
   ShieldAlert,
@@ -13,7 +14,7 @@ import {
 
 interface TriageQueueProps {
   results: TriageResult[]
-  autonomyThreshold: number
+  trustedActionsLevel: number
   onSelectResult: (r: TriageResult) => void
   selectedId: string | null
   filters: any
@@ -68,11 +69,11 @@ const riskColors: Record<string, string> = {
 // Sort: critical > high > medium > low, then by confidence descending
 const urgencyOrder = { critical: 0, high: 1, medium: 2, low: 3 }
 
-export function TriageQueue({ results, autonomyThreshold, onSelectResult, selectedId, filters, onFilterChange }: TriageQueueProps) {
+export function TriageQueue({ results, trustedActionsLevel, onSelectResult, selectedId, filters, onFilterChange }: TriageQueueProps) {
   const sorted = [...results].sort((a, b) => {
-    // Items needing human review float to the top
-    const aReview = a.overall_confidence < autonomyThreshold ? 0 : 1
-    const bReview = b.overall_confidence < autonomyThreshold ? 0 : 1
+    // Items requiring manual approval float to the top
+    const aReview = defaultResponseApproved(trustedActionsLevel, a.sender_role) ? 1 : 0
+    const bReview = defaultResponseApproved(trustedActionsLevel, b.sender_role) ? 1 : 0
     if (aReview !== bReview) return aReview - bReview
     // Then sort by urgency
     const uDiff = urgencyOrder[a.urgency] - urgencyOrder[b.urgency]
@@ -86,7 +87,7 @@ export function TriageQueue({ results, autonomyThreshold, onSelectResult, select
         <div>
           <h2 className="text-2xl font-display font-bold text-slate-900">Triage Queue</h2>
           <p className="text-sm text-slate-500 mt-1">
-            {results.length} items &middot; {results.filter(r => (r.overall_confidence || 1.0) < autonomyThreshold).length} requiring review
+            {results.length} items &middot; {results.filter(r => !defaultResponseApproved(trustedActionsLevel, r.sender_role)).length} requiring manual approval
           </p>
         </div>
 
@@ -117,7 +118,7 @@ export function TriageQueue({ results, autonomyThreshold, onSelectResult, select
       <div className="space-y-3">
         {sorted.map((result, index) => {
           const uc = urgencyConfig[result.urgency]
-          const needsReview = result.overall_confidence < autonomyThreshold
+          const needsReview = !defaultResponseApproved(trustedActionsLevel, result.sender_role)
           const isSelected = selectedId === result.id
 
           return (
@@ -138,10 +139,7 @@ export function TriageQueue({ results, autonomyThreshold, onSelectResult, select
                 <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 mb-3">
                   <Eye size={14} className="text-amber-600 shrink-0" />
                   <span className="text-xs font-semibold text-amber-700 uppercase tracking-wide">
-                    Human Review Required
-                  </span>
-                  <span className="text-[10px] text-amber-500 ml-auto font-mono">
-                    conf {result.overall_confidence.toFixed(2)} &lt; {autonomyThreshold.toFixed(2)}
+                    Manual Approval Required
                   </span>
                 </div>
               )}

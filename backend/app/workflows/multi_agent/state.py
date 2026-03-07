@@ -17,6 +17,8 @@ class MultiAgentState(TypedDict):
     workflow_run_id: str
     auto_send: bool
     max_recipients: int
+    user_request: Optional[str]
+    selected_recipients: List[str]
     messages: Annotated[List[BaseMessage], add_messages]
     thread_context: Dict[str, Any]
     sift_result: Optional[DataSifterOutput]
@@ -24,4 +26,3 @@ class MultiAgentState(TypedDict):
     dispatch_results: List[DispatchRecord]
     errors: List[str]
     metadata: Dict[str, Any]
-

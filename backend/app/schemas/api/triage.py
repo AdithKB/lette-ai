@@ -13,6 +13,8 @@ class TriageExecutionResponse(BaseModel):
 class MultiAgentOutreachRequest(BaseModel):
     auto_send: bool = False
     max_recipients: int = Field(default=3, ge=1, le=20)
+    user_request: Optional[str] = None
+    selected_recipients: list[str] = Field(default_factory=list)
 
 
 class MultiAgentOutreachResponse(BaseModel):

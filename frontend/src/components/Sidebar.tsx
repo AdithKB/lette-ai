@@ -4,9 +4,10 @@ import {
   LayoutDashboard,
   ScrollText,
   Zap,
-  ShieldAlert,
+  ShieldCheck,
   Eye,
   BookOpen,
+  Settings,
   Wifi,
   Phone,
   Trash2,
@@ -15,12 +16,12 @@ import {
   Car,
   Clock,
 } from 'lucide-react'
+import { getTrustedActionsLabel } from '../lib/trustedActions'
 
 interface SidebarProps {
-  autonomyThreshold: number
-  onThresholdChange: (v: number) => void
-  activeView: 'queue' | 'audit'
-  onViewChange: (v: 'queue' | 'audit') => void
+  trustedActionsLevel: number
+  activeView: 'queue' | 'audit' | 'settings'
+  onViewChange: (v: 'queue' | 'audit' | 'settings') => void
   totalItems: number
   criticalCount: number
   reviewCount: number
@@ -39,8 +40,7 @@ const categoryIcon: Record<string, React.ReactNode> = {
 }
 
 export function Sidebar({
-  autonomyThreshold,
-  onThresholdChange,
+  trustedActionsLevel,
   activeView,
   onViewChange,
   totalItems,
@@ -52,16 +52,7 @@ export function Sidebar({
   const activePropertyName = selectedPropertyName ?? 'Citynorth Quarter'
   const activePropertyId = propertyNameToId[activePropertyName] ?? 'prop_001'
   const filteredKB = mockKnowledgeBase.filter(e => e.property_id === activePropertyId)
-  const thresholdLabel =
-    autonomyThreshold >= 0.95
-      ? 'Maximum Safety'
-      : autonomyThreshold >= 0.85
-        ? 'Balanced'
-        : autonomyThreshold >= 0.7
-          ? 'AI-Assisted'
-          : autonomyThreshold >= 0.5
-            ? 'High Autonomy'
-            : 'Full Auto'
+  const trustedActionsLabel = getTrustedActionsLabel(trustedActionsLevel)
 
   return (
     <aside className="w-80 bg-slate-925 text-white flex flex-col h-screen shrink-0">
@@ -124,46 +115,36 @@ export function Sidebar({
           <ScrollText size={18} />
           RTB Audit Log
         </button>
+        <button
+          onClick={() => onViewChange('settings')}
+          className={cn(
+            'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer',
+            activeView === 'settings'
+              ? 'bg-lette-indigo/20 text-lette-cyan'
+              : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+          )}
+        >
+          <Settings size={18} />
+          Settings
+        </button>
       </nav>
 
       <div className="mx-4 border-t border-slate-700/50" />
 
-      {/* Autonomy Slider */}
+      {/* Trusted Actions Summary */}
       <div className="px-6 py-5">
         <div className="flex items-center gap-2 mb-3">
-          <ShieldAlert size={16} className="text-lette-indigo" />
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">AI Autonomy</span>
-        </div>
-        <div className="relative mb-2">
-          <input
-            type="range"
-            min={0}
-            max={1}
-            step={0.05}
-            value={autonomyThreshold}
-            onChange={e => onThresholdChange(parseFloat(e.target.value))}
-            className="w-full"
-          />
+          <ShieldCheck size={16} className="text-lette-indigo" />
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">Trusted Actions</span>
         </div>
         <div className="flex justify-between items-center">
-          <span className="font-mono text-sm font-bold text-white">
-            {autonomyThreshold.toFixed(2)}
-          </span>
-          <span
-            className={cn(
-              'text-xs font-semibold px-2 py-0.5 rounded-full',
-              autonomyThreshold >= 0.9
-                ? 'bg-green-500/20 text-green-400'
-                : autonomyThreshold >= 0.7
-                  ? 'bg-amber-500/20 text-amber-400'
-                  : 'bg-red-500/20 text-red-400'
-            )}
-          >
-            {thresholdLabel}
+          <span className="font-mono text-sm font-bold text-white">L{trustedActionsLevel}</span>
+          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">
+            {trustedActionsLabel}
           </span>
         </div>
         <p className="text-[11px] text-slate-500 mt-2 leading-relaxed">
-          Items below this confidence threshold require human review before action.
+          Configure default approvals in Settings.
         </p>
       </div>
 

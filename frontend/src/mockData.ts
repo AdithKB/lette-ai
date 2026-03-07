@@ -11,6 +11,7 @@ import {
 export const mockTriageResults: TriageResult[] = [
   {
     id: 'tr-001',
+    thread_id: 'd5bb9d2c-15d8-48a8-928f-78e81a8a5d1b',
     sender_name: 'Eoin Byrne',
     sender_role: SenderRole.TENANT,
     sender_confidence: 0.97,
@@ -47,6 +48,7 @@ export const mockTriageResults: TriageResult[] = [
   },
   {
     id: 'tr-002',
+    thread_id: '5a7e8e8c-3b44-4965-9157-029d23ed9c87',
     sender_name: 'Emer Crowley',
     sender_role: SenderRole.TENANT,
     sender_confidence: 0.95,

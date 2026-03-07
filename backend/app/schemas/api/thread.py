@@ -13,6 +13,10 @@ class MessageRecord(BaseModel):
     sender_display: str
     subject: Optional[str] = None
     body: str
+    source_label: Optional[str] = None
+    direction: str = "inbound"
+    to_recipients: List[str] = Field(default_factory=list)
+    cc_recipients: List[str] = Field(default_factory=list)
 
 class ThreadDetail(BaseModel):
     id: uuid.UUID

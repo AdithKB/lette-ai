@@ -41,4 +41,5 @@ class DispatchRecord(BaseModel):
     channel: str
     status: str
     sent_at: datetime
-
+    message_id: Optional[UUID] = None
+    subject: Optional[str] = None

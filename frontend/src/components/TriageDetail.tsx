@@ -1,6 +1,9 @@
+import { useEffect, useMemo, useState } from 'react'
 import { cn } from '../lib/cn'
-import type { TriageResult } from '../types'
+import type { OutreachDraft, ThreadMessageRecord, TriageResult } from '../types'
 import { UrgencyLevel } from '../types'
+import { fetchThreadDetail, runThreadOutreach } from '../lib/api'
+import { defaultResponseApproved, getTrustedActionsLabel } from '../lib/trustedActions'
 import {
   X,
   Bot,
@@ -13,11 +16,12 @@ import {
   ShieldCheck,
   BookOpen,
   Link2,
+  SendHorizontal,
 } from 'lucide-react'
 
 interface TriageDetailProps {
   result: TriageResult
-  autonomyThreshold: number
+  trustedActionsLevel: number
   onClose: () => void
   allResults: TriageResult[]
   onSelectResult: (r: TriageResult) => void
@@ -30,11 +34,83 @@ const urgencyColorMap: Record<UrgencyLevel, string> = {
   [UrgencyLevel.LOW]: 'bg-green-500',
 }
 
-export function TriageDetail({ result, autonomyThreshold, onClose, allResults, onSelectResult }: TriageDetailProps) {
-  const needsReview = result.overall_confidence < autonomyThreshold
+export function TriageDetail({ result, trustedActionsLevel, onClose, allResults, onSelectResult }: TriageDetailProps) {
+  const [managerRequest, setManagerRequest] = useState('')
+  const [drafts, setDrafts] = useState<OutreachDraft[]>([])
+  const [sendingRecipient, setSendingRecipient] = useState<string | null>(null)
+  const [isDrafting, setIsDrafting] = useState(false)
+  const [replyError, setReplyError] = useState<string | null>(null)
+  const [sentMessages, setSentMessages] = useState<ThreadMessageRecord[]>([])
+
+  const needsReview = !defaultResponseApproved(trustedActionsLevel, result.sender_role)
   const relatedItems = allResults.filter(
     r => r.id !== result.id && r.property_name && r.property_name === result.property_name
   )
+  const threadId = result.thread_id ?? null
+  const canReply = useMemo(
+    () => Boolean(threadId && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(threadId)),
+    [threadId]
+  )
+  const loadThreadHistory = async () => {
+    if (!canReply || !threadId) {
+      setSentMessages([])
+      return
+    }
+    try {
+      const detail = await fetchThreadDetail(threadId)
+      setSentMessages(detail.messages.filter(message => message.direction === 'outbound'))
+    } catch {
+      setSentMessages([])
+    }
+  }
+
+  useEffect(() => {
+    void loadThreadHistory()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [threadId, canReply])
+
+  const handleDraftReplies = async () => {
+    if (!canReply || !threadId) return
+    setReplyError(null)
+    setIsDrafting(true)
+    try {
+      const response = await runThreadOutreach(threadId, {
+        auto_send: false,
+        user_request: managerRequest.trim() || null,
+      })
+      setDrafts(response.drafts)
+      if (response.errors.length > 0) {
+        setReplyError(response.errors.join('; '))
+      }
+    } catch (_err) {
+      setReplyError('Failed to draft replies for this thread.')
+      setDrafts([])
+    } finally {
+      setIsDrafting(false)
+    }
+  }
+
+  const handleSendDraft = async (recipient: string) => {
+    if (!canReply || !threadId) return
+    setReplyError(null)
+    setSendingRecipient(recipient)
+    try {
+      const response = await runThreadOutreach(threadId, {
+        auto_send: true,
+        user_request: managerRequest.trim() || null,
+        selected_recipients: [recipient],
+      })
+      setDrafts(response.drafts)
+      await loadThreadHistory()
+      if (response.errors.length > 0) {
+        setReplyError(response.errors.join('; '))
+      }
+    } catch (_err) {
+      setReplyError('Failed to send reply.')
+    } finally {
+      setSendingRecipient(null)
+    }
+  }
 
   return (
     <div className="p-6">
@@ -68,13 +144,12 @@ export function TriageDetail({ result, autonomyThreshold, onClose, allResults, o
             <ShieldCheck size={18} className="text-emerald-600" />
           )}
           <span className={cn('font-semibold text-sm', needsReview ? 'text-amber-800' : 'text-emerald-800')}>
-            {needsReview ? 'Human Review Required' : 'Auto-Triaged'}
+            {needsReview ? 'Manual Approval Required' : 'Default Approved'}
           </span>
         </div>
         <p className="text-xs text-slate-600">
-          Confidence <span className="font-mono font-bold">{result.overall_confidence.toFixed(2)}</span>
-          {needsReview ? ' is below' : ' meets'} threshold{' '}
-          <span className="font-mono font-bold">{autonomyThreshold.toFixed(2)}</span>
+          Policy level <span className="font-mono font-bold">L{trustedActionsLevel}</span> ({getTrustedActionsLabel(trustedActionsLevel)}):{' '}
+          {needsReview ? 'sender type requires explicit manager approval before replying.' : 'sender type is approved for default auto-response.'}
         </p>
       </div>
 
@@ -111,6 +186,71 @@ export function TriageDetail({ result, autonomyThreshold, onClose, allResults, o
           )}
         </div>
       )}
+
+      <div className="mb-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <div className="flex items-center gap-2 mb-2">
+          <SendHorizontal size={16} className="text-slate-500" />
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Reply Assistant</span>
+        </div>
+        <textarea
+          value={managerRequest}
+          onChange={event => setManagerRequest(event.target.value)}
+          placeholder="Optional manager request. Example: keep it short, ask for ETA, and include available windows."
+          className="w-full rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-700 outline-none focus:border-slate-400 min-h-20"
+        />
+        <div className="mt-3 flex items-center gap-3">
+          <button
+            onClick={handleDraftReplies}
+            disabled={!canReply || isDrafting}
+            className="rounded-lg bg-slate-900 text-white text-xs font-semibold px-3 py-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          >
+            {isDrafting ? 'Drafting...' : 'Draft Reply'}
+          </button>
+          {!canReply && (
+            <span className="text-xs text-amber-600">Reply draft/send is available for persisted thread records only.</span>
+          )}
+        </div>
+        {replyError && (
+          <p className="mt-2 text-xs text-red-600">{replyError}</p>
+        )}
+        {drafts.length > 0 && (
+          <div className="mt-3 space-y-2">
+            {drafts.map(draft => (
+              <div key={`${draft.recipient}-${draft.subject}`} className="rounded-lg border border-slate-200 bg-white p-3">
+                <p className="text-xs text-slate-500 font-mono">{draft.recipient}</p>
+                <p className="text-sm font-semibold text-slate-800 mt-1">{draft.subject}</p>
+                <p className="text-sm text-slate-700 mt-1 whitespace-pre-line">{draft.body}</p>
+                <button
+                  onClick={() => handleSendDraft(draft.recipient)}
+                  disabled={sendingRecipient === draft.recipient || !canReply}
+                  className="mt-2 rounded-md border border-slate-300 bg-white text-xs font-semibold px-2.5 py-1.5 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  {sendingRecipient === draft.recipient ? 'Sending...' : 'Send To Recipient'}
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        {sentMessages.length > 0 && (
+          <div className="mt-4 border-t border-slate-200 pt-3">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Already Sent</p>
+            <div className="space-y-2">
+              {sentMessages.map(message => (
+                <div key={message.id} className="rounded-lg border border-slate-200 bg-white p-3">
+                  <p className="text-[11px] text-slate-500 font-mono">
+                    {new Date(message.sent_at).toLocaleString()}
+                    {message.to_recipients.length > 0 ? ` • to ${message.to_recipients.join(', ')}` : ''}
+                  </p>
+                  {message.subject && (
+                    <p className="text-sm font-semibold text-slate-800 mt-1">{message.subject}</p>
+                  )}
+                  <p className="text-sm text-slate-700 mt-1 whitespace-pre-line">{message.body}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
 
       {/* Recommended Actions */}
       <div className="mb-5">

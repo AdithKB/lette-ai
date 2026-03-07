@@ -32,6 +32,8 @@ def run_multi_agent_outreach(
     *,
     auto_send: bool = False,
     max_recipients: int = 3,
+    user_request: Optional[str] = None,
+    selected_recipients: Optional[list[str]] = None,
     workflow_run_id: Optional[str] = None,
     metadata: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
@@ -41,6 +43,8 @@ def run_multi_agent_outreach(
         "workflow_run_id": workflow_run_id or f"multi_{uuid.uuid4().hex[:8]}",
         "auto_send": auto_send,
         "max_recipients": max_recipients,
+        "user_request": user_request,
+        "selected_recipients": selected_recipients or [],
         "messages": [],
         "thread_context": {},
         "sift_result": None,
@@ -50,4 +54,3 @@ def run_multi_agent_outreach(
         "metadata": metadata or {},
     }
     return app.invoke(initial_state)
-

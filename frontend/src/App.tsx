@@ -5,14 +5,17 @@ import { TriageQueue } from './components/TriageQueue'
 import { AuditLog } from './components/AuditLog'
 import { TriageDetail } from './components/TriageDetail'
 import { MessageInput } from './components/MessageInput'
+import { SettingsView } from './components/SettingsView'
 import { mockTriageResults } from './mockData'
 import type { TriageResult } from './types'
-import { processMessage, setAutonomyThreshold } from './lib/api'
+import { processMessage } from './lib/api'
+import { defaultResponseApproved } from './lib/trustedActions'
 
-type View = 'queue' | 'audit'
+type View = 'queue' | 'audit' | 'settings'
 
 export default function App() {
-  const [autonomyThreshold, setThreshold] = useState(0.85)
+  const [trustedActionsLevel, setTrustedActionsLevel] = useState(1)
+  const [followupMockEnabled, setFollowupMockEnabled] = useState(false)
   const [activeView, setActiveView] = useState<View>('queue')
   const [selectedResult, setSelectedResult] = useState<TriageResult | null>(null)
   const [liveResults, setLiveResults] = useState<TriageResult[]>([])
@@ -22,9 +25,8 @@ export default function App() {
   // Combine live + mock results for display
   const allResults = [...liveResults, ...mockTriageResults]
 
-  const handleThresholdChange = useCallback((value: number) => {
-    setThreshold(value)
-    setAutonomyThreshold(value).catch(() => {})
+  const handleTrustedActionsLevelChange = useCallback((level: number) => {
+    setTrustedActionsLevel(level)
   }, [])
 
   const handleSendMessage = useCallback(async (message: string, propertyId: string) => {
@@ -44,13 +46,12 @@ export default function App() {
     <div className="flex h-screen overflow-hidden bg-slate-50">
       {/* Sidebar */}
       <Sidebar
-        autonomyThreshold={autonomyThreshold}
-        onThresholdChange={handleThresholdChange}
+        trustedActionsLevel={trustedActionsLevel}
         activeView={activeView}
         onViewChange={setActiveView}
         totalItems={allResults.length}
         criticalCount={allResults.filter(r => r.urgency === 'critical').length}
-        reviewCount={allResults.filter(r => r.overall_confidence < autonomyThreshold).length}
+        reviewCount={allResults.filter(r => !defaultResponseApproved(trustedActionsLevel, r.sender_role)).length}
         agingCount={0}
         selectedPropertyName={selectedResult?.property_name ?? null}
       />
@@ -63,27 +64,34 @@ export default function App() {
         )}
 
         <div className="flex-1 overflow-hidden flex">
-          <div className={`${selectedResult ? 'w-1/2' : 'w-full'} overflow-y-auto transition-all duration-300`}>
+          <div className={`${selectedResult && activeView === 'queue' ? 'w-1/2' : 'w-full'} overflow-y-auto transition-all duration-300`}>
             {activeView === 'queue' ? (
               <TriageQueue
                 results={allResults}
-                autonomyThreshold={autonomyThreshold}
+                trustedActionsLevel={trustedActionsLevel}
                 onSelectResult={setSelectedResult}
                 selectedId={selectedResult?.id ?? null}
                 filters={filters}
                 onFilterChange={setFilters}
               />
+            ) : activeView === 'audit' ? (
+              <AuditLog trustedActionsLevel={trustedActionsLevel} />
             ) : (
-              <AuditLog autonomyThreshold={autonomyThreshold} />
+              <SettingsView
+                trustedActionsLevel={trustedActionsLevel}
+                onTrustedActionsLevelChange={handleTrustedActionsLevelChange}
+                followupMockEnabled={followupMockEnabled}
+                onFollowupMockEnabledChange={setFollowupMockEnabled}
+              />
             )}
           </div>
 
           {/* Detail Panel */}
-          {selectedResult && (
+          {selectedResult && activeView === 'queue' && (
             <div className="w-1/2 border-l border-slate-200 overflow-y-auto bg-white">
               <TriageDetail
                 result={selectedResult}
-                autonomyThreshold={autonomyThreshold}
+                trustedActionsLevel={trustedActionsLevel}
                 onClose={() => setSelectedResult(null)}
                 allResults={allResults}
                 onSelectResult={setSelectedResult}

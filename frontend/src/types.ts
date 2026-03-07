@@ -49,6 +49,7 @@ export interface RecommendedAction {
 
 export interface TriageResult {
   id: string
+  thread_id?: string | null
   sender_name: string
   sender_role: SenderRole
   sender_confidence: number
@@ -77,6 +78,41 @@ export interface TriageResult {
   priority_reasons?: string[]
 }
 
+export interface OutreachRequest {
+  auto_send: boolean
+  max_recipients?: number
+  user_request?: string | null
+  selected_recipients?: string[]
+}
+
+export interface OutreachDraft {
+  target_type: string
+  recipient: string
+  subject: string
+  body: string
+  channel: string
+  send_now: boolean
+}
+
+export interface DispatchRecord {
+  recipient: string
+  channel: string
+  status: string
+  sent_at: string
+  message_id?: string | null
+  subject?: string | null
+}
+
+export interface OutreachResponse {
+  workflow_run_id: string
+  status: string
+  urgency: string | null
+  sift_summary: string | null
+  drafts: OutreachDraft[]
+  sent_messages: DispatchRecord[]
+  errors: string[]
+}
+
 export interface AuditLogEntry {
   id: string
   thread_id: string
@@ -101,4 +137,32 @@ export interface KnowledgeBaseEntry {
   category: string
   question: string
   answer: string
+}
+
+export interface ThreadMessageRecord {
+  id: string
+  property_id?: string | null
+  sent_at: string
+  sender_display: string
+  subject?: string | null
+  body: string
+  source_label?: string | null
+  direction: 'inbound' | 'outbound' | string
+  to_recipients: string[]
+  cc_recipients: string[]
+}
+
+export interface ThreadDetail {
+  id: string
+  property_id?: string | null
+  status: string
+  summary?: string | null
+  urgency: UrgencyLevel
+  messages: ThreadMessageRecord[]
+  assessments: Array<{
+    id: string
+    urgency: UrgencyLevel
+    summary: string
+    rationale: string
+  }>
 }

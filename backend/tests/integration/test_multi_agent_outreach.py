@@ -1,5 +1,6 @@
 import uuid
 from unittest.mock import MagicMock, patch
+from sqlalchemy import select
 
 from backend.app.db.models.actor import Actor
 from backend.app.db.models.message import Message
@@ -86,7 +87,11 @@ def test_outreach_endpoint_returns_drafts_without_sending(client, db):
     with patch("backend.app.workflows.multi_agent.nodes.get_model", return_value=mock_model):
         response = client.post(
             f"/api/v1/threads/{thread.id}/outreach",
-            json={"auto_send": False, "max_recipients": 3},
+            json={
+                "auto_send": False,
+                "max_recipients": 3,
+                "user_request": "Use a friendly tone and ask for a 2-hour ETA window.",
+            },
         )
 
     assert response.status_code == 200
@@ -146,4 +151,88 @@ def test_outreach_endpoint_sends_when_auto_send_enabled(client, db):
     assert len(payload["sent_messages"]) == 1
     assert payload["sent_messages"][0]["recipient"] == contractor.email
     assert payload["sent_messages"][0]["status"] == "sent"
+    assert payload["sent_messages"][0]["message_id"] is not None
+    persisted = db.scalars(
+        select(Message).where(Message.thread_id == thread.id, Message.subject == "Schedule confirmation")
+    ).first()
+    assert persisted is not None
+    assert persisted.to_recipients_json == [contractor.email]
+    assert (persisted.sender_hints_json or {}).get("origin") == "agent_outreach"
 
+
+def test_outreach_endpoint_sends_only_selected_recipients(client, db):
+    thread, _ = _seed_thread(db)
+    recipient_one = "team.one@example.com"
+    recipient_two = "team.two@example.com"
+    sift = DataSifterOutput(
+        summary="Multiple recipients need follow up.",
+        urgency=UrgencyLevel.MEDIUM,
+        needs_outreach=True,
+        findings=[
+            DataSifterFinding(
+                target_type="contractor",
+                actor_id=None,
+                recipient=recipient_one,
+                rationale="Primary contractor availability confirmation.",
+                confidence=0.9,
+            ),
+            DataSifterFinding(
+                target_type="contractor",
+                actor_id=None,
+                recipient=recipient_two,
+                rationale="Backup contractor check.",
+                confidence=0.75,
+            ),
+        ],
+    )
+    outreach = OutreachAgentOutput(
+        manager_note="Drafted outreach for both vendors.",
+        drafts=[
+            OutreachDraft(
+                target_type="contractor",
+                recipient=recipient_one,
+                subject="Primary slot confirmation",
+                body="Please confirm tomorrow morning availability.",
+                channel="email",
+                send_now=True,
+            ),
+            OutreachDraft(
+                target_type="contractor",
+                recipient=recipient_two,
+                subject="Backup slot confirmation",
+                body="Please confirm if you can cover tomorrow morning.",
+                channel="email",
+                send_now=True,
+            ),
+        ],
+    )
+
+    mock_model = MagicMock()
+    mock_structured = MagicMock()
+    mock_structured.invoke.side_effect = [sift, outreach]
+    mock_model.with_structured_output.return_value = mock_structured
+
+    with patch("backend.app.workflows.multi_agent.nodes.get_model", return_value=mock_model):
+        response = client.post(
+            f"/api/v1/threads/{thread.id}/outreach",
+            json={
+                "auto_send": True,
+                "max_recipients": 3,
+                "selected_recipients": [recipient_two],
+            },
+        )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] == "completed"
+    assert len(payload["drafts"]) == 2
+    assert len(payload["sent_messages"]) == 1
+    assert payload["sent_messages"][0]["recipient"] == recipient_two
+    persisted = db.scalars(
+        select(Message).where(Message.thread_id == thread.id, Message.subject == "Backup slot confirmation")
+    ).first()
+    assert persisted is not None
+    not_sent = db.scalars(
+        select(Message).where(Message.thread_id == thread.id, Message.subject == "Primary slot confirmation")
+    ).first()
+    assert not_sent is None
