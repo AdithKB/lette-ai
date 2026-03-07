@@ -1,4 +1,5 @@
 from typing import Optional, List
+import uuid
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -14,6 +15,6 @@ class ActorRepository(BaseRepository[Actor]):
         query = select(self.model).where(self.model.email == email)
         return self.db.scalars(query).first()
 
-    def get_by_property(self, property_id: str) -> List[Actor]:
+    def get_by_property(self, property_id: uuid.UUID) -> List[Actor]:
         query = select(self.model).where(self.model.property_id == property_id)
         return list(self.db.scalars(query).all())

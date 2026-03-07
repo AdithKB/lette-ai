@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Optional, List
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 import uuid
@@ -17,4 +17,11 @@ class ThreadRepository(BaseRepository[Thread]):
 
     def get_with_messages(self, thread_id: uuid.UUID) -> Optional[Thread]:
         query = select(self.model).options(joinedload(self.model.messages)).where(self.model.id == thread_id)
+        return self.db.scalars(query).unique().first()
+
+    def get_detail(self, thread_id: uuid.UUID) -> Optional[Thread]:
+        query = select(self.model).options(
+            joinedload(self.model.messages),
+            joinedload(self.model.assessments)
+        ).where(self.model.id == thread_id)
         return self.db.scalars(query).unique().first()

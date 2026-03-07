@@ -1,36 +1,32 @@
 import uuid
 from datetime import datetime
-from typing import Optional
+from typing import Optional, List, Dict, Any
 from pydantic import BaseModel, Field
 
 from backend.app.domain.enums import CaseStatus, CaseType, UrgencyLevel
 from backend.app.schemas.shared.common import BaseDomainModel
 
+class AssessmentSummary(BaseModel):
+    id: uuid.UUID
+    urgency: UrgencyLevel
+    summary: str
+    rationale: str
 
-class CaseBase(BaseModel):
-    case_type: CaseType = CaseType.OTHER
-    status: CaseStatus = CaseStatus.NEW
-    priority: UrgencyLevel = UrgencyLevel.LOW
-    owner_actor_id: Optional[uuid.UUID] = None
-    primary_thread_id: Optional[uuid.UUID] = None
-    property_id: Optional[uuid.UUID] = None
-    summary_text: Optional[str] = None
-    opened_at: Optional[datetime] = None
-    closed_at: Optional[datetime] = None
+class RecommendedAction(BaseModel):
+    id: uuid.UUID
+    action_text: str
+    suggested_owner: Optional[str] = None
+    status: str
 
+class CaseDetail(BaseModel):
+    id: uuid.UUID
+    status: str
+    priority: UrgencyLevel
+    summary: Optional[str] = None
+    thread_ids: List[uuid.UUID]
+    assessments: List[AssessmentSummary]
+    actions: List[RecommendedAction]
 
-class CaseCreate(CaseBase):
-    pass
-
-
-class CaseUpdate(BaseModel):
-    case_type: Optional[CaseType] = None
-    status: Optional[CaseStatus] = None
-    priority: Optional[UrgencyLevel] = None
-    owner_actor_id: Optional[uuid.UUID] = None
-    summary_text: Optional[str] = None
-    closed_at: Optional[datetime] = None
-
-
-class Case(CaseBase, BaseDomainModel):
-    pass
+class CaseStatusUpdateRequest(BaseModel):
+    status: str
+    actor_identity: str

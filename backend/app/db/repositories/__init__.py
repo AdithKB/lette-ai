@@ -6,6 +6,7 @@ from .property import PropertyRepository
 from .thread import ThreadRepository
 from .unit import UnitRepository
 from .assessment import AssessmentRepository
+from .override import OverrideRepository
 
 __all__ = [
     "ActorRepository",
@@ -16,4 +17,5 @@ __all__ = [
     "ThreadRepository",
     "UnitRepository",
     "AssessmentRepository",
+    "OverrideRepository",
 ]
