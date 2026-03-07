@@ -1,11 +1,14 @@
 ---
 work_package_id: WP05
 title: HTTP API Surface and Review Flows
-lane: planned
+lane: "doing"
 dependencies:
 - WP02
 - WP03
 - WP04
+base_branch: 001-lette-ai-inbox-triage-mvp-WP04
+base_commit: e3c073350d257d317997f091c761dd0938b41664
+created_at: '2026-03-07T16:00:53.292900+00:00'
 subtasks:
 - T022
 - T023
@@ -16,7 +19,7 @@ subtasks:
 phase: Phase 4 - API Contract and Review Flows
 assignee: ''
 agent: ''
-shell_pid: ''
+shell_pid: "82530"
 review_status: ''
 reviewed_by: ''
 review_feedback: ''
