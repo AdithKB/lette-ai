@@ -1,7 +1,7 @@
 ---
 work_package_id: WP01
 title: Runtime and Service Skeleton
-lane: "doing"
+lane: "planned"
 dependencies: []
 base_branch: main
 base_commit: aa9028546040144f6134d4e315fe3cb6ebb60c9a
@@ -14,11 +14,11 @@ subtasks:
 - T005
 phase: Phase 1 - Repository and Runtime Skeleton
 assignee: ''
-agent: "codex"
-shell_pid: "60206"
-review_status: ''
-reviewed_by: ''
-review_feedback: ''
+agent: codex
+shell_pid: '60206'
+review_status: "has_feedback"
+reviewed_by: "MRiabov"
+review_feedback: "feedback://001-lette-ai-inbox-triage-mvp/WP01/20260307T152817Z-069d7b7a.md"
 history:
 - timestamp: '2026-03-07T15:12:36Z'
   lane: planned
@@ -150,3 +150,4 @@ source /home/maksym/Work/proj/lette_challenge/.venv/bin/activate && spec-kitty i
 - 2026-03-07T15:22:18Z – codex – shell_pid=32521 – lane=doing – Assigned agent via workflow command
 - 2026-03-07T15:25:34Z – codex – shell_pid=32521 – lane=for_review – Ready for review: backend runtime skeleton, typed health/readiness, docker compose, and integration smoke test
 - 2026-03-07T15:26:47Z – codex – shell_pid=60206 – lane=doing – Started review via workflow command
+- 2026-03-07T15:28:18Z – codex – shell_pid=60206 – lane=planned – Moved to planned

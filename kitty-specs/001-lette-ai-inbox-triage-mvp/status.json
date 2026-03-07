@@ -1,24 +1,24 @@
 {
-  "event_count": 3,
+  "event_count": 4,
   "feature_slug": "001-lette-ai-inbox-triage-mvp",
-  "last_event_id": "01KK4EH1JB8JMAM69Y5Y5MKVWQ",
-  "materialized_at": "2026-03-07T15:26:47.884243+00:00",
+  "last_event_id": "01KK4EKSHD0TMCMFJ6K7WQZRGJ",
+  "materialized_at": "2026-03-07T15:28:17.965996+00:00",
   "summary": {
     "blocked": 0,
     "canceled": 0,
     "claimed": 0,
     "done": 0,
     "for_review": 0,
-    "in_progress": 1,
-    "planned": 0
+    "in_progress": 0,
+    "planned": 1
   },
   "work_packages": {
     "WP01": {
-      "actor": "codex",
+      "actor": "user",
       "force_count": 2,
-      "lane": "in_progress",
-      "last_event_id": "01KK4EH1JB8JMAM69Y5Y5MKVWQ",
-      "last_transition_at": "2026-03-07T15:26:47.884005+00:00"
+      "lane": "planned",
+      "last_event_id": "01KK4EKSHD0TMCMFJ6K7WQZRGJ",
+      "last_transition_at": "2026-03-07T15:28:17.965744+00:00"
     }
   }
 }
