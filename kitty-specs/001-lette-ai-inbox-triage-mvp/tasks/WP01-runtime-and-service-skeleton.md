@@ -1,8 +1,11 @@
 ---
 work_package_id: WP01
 title: Runtime and Service Skeleton
-lane: planned
+lane: "doing"
 dependencies: []
+base_branch: main
+base_commit: aa9028546040144f6134d4e315fe3cb6ebb60c9a
+created_at: '2026-03-07T15:22:18.626512+00:00'
 subtasks:
 - T001
 - T002
@@ -12,7 +15,7 @@ subtasks:
 phase: Phase 1 - Repository and Runtime Skeleton
 assignee: ''
 agent: ''
-shell_pid: ''
+shell_pid: "32521"
 review_status: ''
 reviewed_by: ''
 review_feedback: ''
