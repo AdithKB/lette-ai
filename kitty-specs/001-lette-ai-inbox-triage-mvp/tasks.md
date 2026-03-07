@@ -28,11 +28,11 @@
 **Requirement Refs**: FR-001, FR-013, NFR-001, NFR-002, C-004
 
 ### Included Subtasks
-- [ ] T001 Create the backend package layout under `backend/app/` and `backend/tests/` matching the implementation plan.
-- [ ] T002 Configure dependency installation and runtime entrypoints in `pyproject.toml`, backend package init files, and a backend Dockerfile.
-- [ ] T003 Implement environment/config loading, logging bootstrap, and FastAPI app startup in `backend/app/core/` and `backend/app/main.py`.
-- [ ] T004 [P] Create health and readiness routes plus dependency wiring in `backend/app/api/`.
-- [ ] T005 [P] Create `docker-compose.yml` and local service configuration for backend and PostgreSQL.
+- [x] T001 Create the backend package layout under `backend/app/` and `backend/tests/` matching the implementation plan.
+- [x] T002 Configure dependency installation and runtime entrypoints in `pyproject.toml`, backend package init files, and a backend Dockerfile.
+- [x] T003 Implement environment/config loading, logging bootstrap, and FastAPI app startup in `backend/app/core/` and `backend/app/main.py`.
+- [x] T004 [P] Create health and readiness routes plus dependency wiring in `backend/app/api/`.
+- [x] T005 [P] Create `docker-compose.yml` and local service configuration for backend and PostgreSQL.
 
 ### Implementation Notes
 - Create the minimal but real source layout from the plan instead of a temporary skeleton.
