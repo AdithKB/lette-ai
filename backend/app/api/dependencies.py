@@ -1,10 +1,29 @@
 from functools import lru_cache
+from typing import Generator
 
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+from fastapi import Depends
 
 from backend.app.core.config import get_settings
+from backend.app.db.session import SessionLocal
+from backend.app.db import repositories
+
+
+def get_db() -> Generator[Session, None, None]:
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+def get_repository(repo_type):
+    def _get_repo(db: Session = Depends(get_db)):
+        return repo_type(db)
+    return _get_repo
 
 
 @lru_cache(maxsize=1)
