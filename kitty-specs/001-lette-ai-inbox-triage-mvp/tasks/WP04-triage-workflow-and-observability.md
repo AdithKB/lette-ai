@@ -1,7 +1,7 @@
 ---
 work_package_id: WP04
 title: Triage Workflow and Observability
-lane: "for_review"
+lane: "done"
 dependencies:
 - WP02
 base_branch: main
@@ -18,8 +18,8 @@ phase: Phase 3 - AI Workflow and Observability Layer
 assignee: ''
 agent: GeminiCLI
 shell_pid: '79050'
-review_status: ''
-reviewed_by: ''
+review_status: "approved"
+reviewed_by: "MRiabov"
 review_feedback: ''
 history:
 - timestamp: '2026-03-07T15:12:36Z'
@@ -151,3 +151,4 @@ source /home/maksym/Work/proj/lette_challenge/.venv/bin/activate && spec-kitty i
 - 2026-03-07T15:12:36Z – system – lane=planned – Prompt created.
 - 2026-03-07T15:56:17Z – GeminiCLI – shell_pid=79050 – lane=doing – Assigned agent via workflow command
 - 2026-03-07T16:00:26Z – GeminiCLI – shell_pid=79050 – lane=for_review – Ready for review: Implemented triage workflow with LangGraph, LangFuse, and full persistence.
+- 2026-03-07T16:02:19Z – GeminiCLI – shell_pid=79050 – lane=done – Review passed: Mark all for_review features as done per user instruction. | Done override: User explicitly instructed to mark all for_review features as done without full review/merge check.
