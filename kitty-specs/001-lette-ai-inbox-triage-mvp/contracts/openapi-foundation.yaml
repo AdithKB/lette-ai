@@ -1,0 +1,441 @@
+openapi: 3.1.0
+info:
+  title: Lette AI Foundation API
+  version: 0.1.0
+  description: Foundation-level HTTP contract for the Lette AI backend PoC.
+servers:
+  - url: http://localhost:8000
+paths:
+  /health:
+    get:
+      summary: Health check
+      operationId: healthCheck
+      responses:
+        '200':
+          description: Service healthy
+  /ready:
+    get:
+      summary: Readiness check
+      operationId: readinessCheck
+      responses:
+        '200':
+          description: Service ready
+  /api/v1/ingest/dataset:
+    post:
+      summary: Import the seed dataset into canonical tables
+      operationId: importDataset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatasetImportRequest'
+      responses:
+        '202':
+          description: Import accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetImportResponse'
+  /api/v1/queue:
+    get:
+      summary: List prioritized queue items
+      operationId: listQueueItems
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+        - in: query
+          name: urgency
+          schema:
+            $ref: '#/components/schemas/UrgencyLevel'
+        - in: query
+          name: property_id
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Queue list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/QueueItem'
+                required:
+                  - items
+  /api/v1/cases/{case_id}:
+    get:
+      summary: Get case detail
+      operationId: getCaseDetail
+      parameters:
+        - in: path
+          name: case_id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Case detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseDetail'
+  /api/v1/cases/{case_id}/status:
+    patch:
+      summary: Update case status
+      operationId: updateCaseStatus
+      parameters:
+        - in: path
+          name: case_id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaseStatusUpdateRequest'
+      responses:
+        '200':
+          description: Updated case detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseDetail'
+  /api/v1/threads/{thread_id}:
+    get:
+      summary: Get thread detail
+      operationId: getThreadDetail
+      parameters:
+        - in: path
+          name: thread_id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Thread detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThreadDetail'
+  /api/v1/threads/{thread_id}/triage:
+    post:
+      summary: Run triage workflow for a thread
+      operationId: runThreadTriage
+      parameters:
+        - in: path
+          name: thread_id
+          required: true
+          schema:
+            type: string
+      responses:
+        '202':
+          description: Triage requested
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TriageExecutionResponse'
+  /api/v1/entities/{entity_id}:
+    get:
+      summary: Get entity detail
+      operationId: getEntityDetail
+      parameters:
+        - in: path
+          name: entity_id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Entity detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntityDetail'
+  /api/v1/documents/{document_id}:
+    get:
+      summary: Get document detail
+      operationId: getDocumentDetail
+      parameters:
+        - in: path
+          name: document_id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Document detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentDetail'
+  /api/v1/overrides:
+    post:
+      summary: Create an override for an assessment or recommended action
+      operationId: createOverride
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OverrideCreateRequest'
+      responses:
+        '201':
+          description: Override created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OverrideRecord'
+components:
+  schemas:
+    UrgencyLevel:
+      type: string
+      enum: [critical, high, medium, low]
+    DatasetImportRequest:
+      type: object
+      properties:
+        source_path:
+          type: string
+      required:
+        - source_path
+    DatasetImportResponse:
+      type: object
+      properties:
+        import_id:
+          type: string
+        status:
+          type: string
+      required:
+        - import_id
+        - status
+    QueueItem:
+      type: object
+      properties:
+        case_id:
+          type: string
+        thread_id:
+          type: string
+        priority_rank:
+          type: integer
+        urgency:
+          $ref: '#/components/schemas/UrgencyLevel'
+        status:
+          type: string
+        summary:
+          type: string
+      required:
+        - case_id
+        - thread_id
+        - priority_rank
+        - urgency
+        - status
+        - summary
+    CaseDetail:
+      type: object
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+        priority:
+          type: string
+        summary:
+          type: string
+        thread_ids:
+          type: array
+          items:
+            type: string
+        assessments:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssessmentSummary'
+        actions:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecommendedAction'
+      required:
+        - id
+        - status
+        - priority
+        - thread_ids
+        - assessments
+        - actions
+    CaseStatusUpdateRequest:
+      type: object
+      properties:
+        status:
+          type: string
+        actor_identity:
+          type: string
+      required:
+        - status
+        - actor_identity
+    ThreadDetail:
+      type: object
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+        summary:
+          type: string
+        urgency:
+          $ref: '#/components/schemas/UrgencyLevel'
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/MessageRecord'
+        assessments:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssessmentSummary'
+      required:
+        - id
+        - status
+        - messages
+        - assessments
+    EntityDetail:
+      type: object
+      properties:
+        id:
+          type: string
+        entity_type:
+          type: string
+        display_name:
+          type: string
+        history_summary:
+          type: string
+      required:
+        - id
+        - entity_type
+        - display_name
+    DocumentDetail:
+      type: object
+      properties:
+        id:
+          type: string
+        file_name:
+          type: string
+        mime_type:
+          type: string
+        ingestion_status:
+          type: string
+        extracted_text:
+          type: string
+      required:
+        - id
+        - file_name
+        - ingestion_status
+    TriageExecutionResponse:
+      type: object
+      properties:
+        workflow_run_id:
+          type: string
+        status:
+          type: string
+        trace_id:
+          type: string
+      required:
+        - workflow_run_id
+        - status
+    MessageRecord:
+      type: object
+      properties:
+        id:
+          type: string
+        sent_at:
+          type: string
+          format: date-time
+        sender_display:
+          type: string
+        subject:
+          type: string
+        body:
+          type: string
+      required:
+        - id
+        - sent_at
+        - sender_display
+        - body
+    AssessmentSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        urgency:
+          $ref: '#/components/schemas/UrgencyLevel'
+        summary:
+          type: string
+        rationale:
+          type: string
+      required:
+        - id
+        - urgency
+        - summary
+        - rationale
+    RecommendedAction:
+      type: object
+      properties:
+        id:
+          type: string
+        action_text:
+          type: string
+        suggested_owner:
+          type: string
+        status:
+          type: string
+      required:
+        - id
+        - action_text
+        - suggested_owner
+        - status
+    OverrideCreateRequest:
+      type: object
+      properties:
+        target_type:
+          type: string
+        target_id:
+          type: string
+        editor_identity:
+          type: string
+        reason:
+          type: string
+        override_payload:
+          type: object
+          additionalProperties: true
+      required:
+        - target_type
+        - target_id
+        - editor_identity
+        - reason
+        - override_payload
+    OverrideRecord:
+      type: object
+      properties:
+        id:
+          type: string
+        target_type:
+          type: string
+        target_id:
+          type: string
+        editor_identity:
+          type: string
+        reason:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - target_type
+        - target_id
+        - editor_identity
+        - reason
+        - created_at
