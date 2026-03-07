@@ -8,10 +8,10 @@ interface AuditLogProps {
 }
 
 const urgencyDot: Record<string, string> = {
-  critical: 'bg-red-500',
-  high: 'bg-orange-500',
-  medium: 'bg-yellow-500',
-  low: 'bg-green-500',
+  critical: 'bg-urgency-critical',
+  high: 'bg-urgency-high',
+  medium: 'bg-urgency-medium',
+  low: 'bg-urgency-low',
 }
 
 export function AuditLog({ trustedActionsLevel }: AuditLogProps) {
@@ -57,7 +57,7 @@ export function AuditLog({ trustedActionsLevel }: AuditLogProps) {
                 key={entry.id}
                 className={cn(
                   'border-b border-slate-100 animate-slide-up',
-                  entry.routing_decision === 'HUMAN_REVIEW_REQUIRED' && 'bg-amber-50/50'
+                  entry.routing_decision === 'HUMAN_REVIEW_REQUIRED' && 'bg-[#f7f3e8]'
                 )}
                 style={{ animationDelay: `${i * 40}ms` }}
               >
@@ -91,11 +91,11 @@ export function AuditLog({ trustedActionsLevel }: AuditLogProps) {
                 </td>
                 <td className="px-4 py-3">
                   {entry.routing_decision === 'AUTO_TRIAGED' ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-lette-blue">
                       <ShieldCheck size={13} /> Auto
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#8c7245]">
                       <Eye size={13} /> Review
                     </span>
                   )}

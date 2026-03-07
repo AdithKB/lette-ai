@@ -13,7 +13,7 @@ import { defaultResponseApproved } from './lib/trustedActions'
 type View = 'queue' | 'audit'
 
 export default function App() {
-  const [trustedActionsLevel, setTrustedActionsLevel] = useState(1)
+  const trustedActionsLevel = 1
   const [activeView, setActiveView] = useState<View>('queue')
   const [selectedResult, setSelectedResult] = useState<TriageResult | null>(null)
   const [liveResults, setLiveResults] = useState<TriageResult[]>([])

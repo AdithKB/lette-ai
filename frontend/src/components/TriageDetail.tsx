@@ -28,10 +28,10 @@ interface TriageDetailProps {
 }
 
 const urgencyColorMap: Record<UrgencyLevel, string> = {
-  [UrgencyLevel.CRITICAL]: 'bg-red-500',
-  [UrgencyLevel.HIGH]: 'bg-orange-500',
-  [UrgencyLevel.MEDIUM]: 'bg-yellow-500',
-  [UrgencyLevel.LOW]: 'bg-green-500',
+  [UrgencyLevel.CRITICAL]: 'bg-urgency-critical',
+  [UrgencyLevel.HIGH]: 'bg-urgency-high',
+  [UrgencyLevel.MEDIUM]: 'bg-urgency-medium',
+  [UrgencyLevel.LOW]: 'bg-urgency-low',
 }
 
 export function TriageDetail({ result, trustedActionsLevel, onClose, allResults, onSelectResult }: TriageDetailProps) {
@@ -133,17 +133,17 @@ export function TriageDetail({ result, trustedActionsLevel, onClose, allResults,
         className={cn(
           'rounded-xl p-4 mb-5 border',
           needsReview
-            ? 'bg-amber-50 border-amber-200'
-            : 'bg-emerald-50 border-emerald-200'
+            ? 'bg-[#f7f3e8] border-[#e5d6ad]'
+            : 'bg-[#ecf3f9] border-[#c8dceb]'
         )}
       >
         <div className="flex items-center gap-2 mb-1">
           {needsReview ? (
-            <AlertTriangle size={18} className="text-amber-600" />
+            <AlertTriangle size={18} className="text-[#8c7245]" />
           ) : (
-            <ShieldCheck size={18} className="text-emerald-600" />
+            <ShieldCheck size={18} className="text-[#3d78ab]" />
           )}
-          <span className={cn('font-semibold text-sm', needsReview ? 'text-amber-800' : 'text-emerald-800')}>
+          <span className={cn('font-semibold text-sm', needsReview ? 'text-[#8c7245]' : 'text-[#2f6fa3]')}>
             {needsReview ? 'Manual Approval Required' : 'Default Approved'}
           </span>
         </div>
@@ -167,20 +167,20 @@ export function TriageDetail({ result, trustedActionsLevel, onClose, allResults,
       {result.is_mundane_question && result.auto_response_draft && (
         <div className="mb-5 rounded-xl border border-ai-border bg-ai-blue p-4">
           <div className="flex items-center gap-2 mb-2">
-            <Bot size={16} className="text-blue-600" />
-            <span className="text-xs font-semibold text-blue-700 uppercase tracking-wider">AI Auto-Response Draft</span>
+            <Bot size={16} className="text-lette-blue" />
+            <span className="text-xs font-semibold text-lette-blue uppercase tracking-wider">AI Auto-Response Draft</span>
           </div>
           <p className="text-sm text-slate-700 whitespace-pre-line leading-relaxed">
             {result.auto_response_draft}
           </p>
           {result.knowledge_base_citations.length > 0 && (
-            <div className="mt-3 pt-3 border-t border-blue-200">
+            <div className="mt-3 pt-3 border-t border-[#c8dceb]">
               <div className="flex items-center gap-1.5 mb-1">
-                <BookOpen size={12} className="text-blue-500" />
-                <span className="text-[10px] font-semibold text-blue-600 uppercase">KB Sources</span>
+                <BookOpen size={12} className="text-lette-blue" />
+                <span className="text-[10px] font-semibold text-lette-blue uppercase">KB Sources</span>
               </div>
               {result.knowledge_base_citations.map((c, i) => (
-                <span key={i} className="text-xs text-blue-600 font-mono">{c}</span>
+                <span key={i} className="text-xs text-lette-blue font-mono">{c}</span>
               ))}
             </div>
           )}
@@ -202,12 +202,12 @@ export function TriageDetail({ result, trustedActionsLevel, onClose, allResults,
           <button
             onClick={handleDraftReplies}
             disabled={!canReply || isDrafting}
-            className="rounded-lg bg-slate-900 text-white text-xs font-semibold px-3 py-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="rounded-lg bg-lette-blue text-white text-xs font-semibold px-3 py-2 hover:bg-[#255a85] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             {isDrafting ? 'Drafting...' : 'Draft Reply'}
           </button>
           {!canReply && (
-            <span className="text-xs text-amber-600">Reply draft/send is available for persisted thread records only.</span>
+            <span className="text-xs text-[#8c7245]">Reply draft/send is available for persisted thread records only.</span>
           )}
         </div>
         {replyError && (
@@ -279,10 +279,10 @@ export function TriageDetail({ result, trustedActionsLevel, onClose, allResults,
       {/* AI Reasoning */}
       <div className="mb-5">
         <div className="flex items-center gap-2 mb-3">
-          <Brain size={16} className="text-violet-500" />
+          <Brain size={16} className="text-lette-blue" />
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">AI Reasoning</span>
         </div>
-        <div className="bg-violet-50/50 border border-violet-100 rounded-xl p-4">
+        <div className="bg-[#f2f7fb] border border-[#d7e6f2] rounded-xl p-4">
           <p className="text-sm text-slate-700 leading-relaxed">{result.reasoning}</p>
         </div>
       </div>
@@ -308,12 +308,12 @@ export function TriageDetail({ result, trustedActionsLevel, onClose, allResults,
       {result.contradictions_detected.length > 0 && (
         <div className="mb-5">
           <div className="flex items-center gap-2 mb-2">
-            <CircleAlert size={16} className="text-red-400" />
-            <span className="text-xs font-semibold uppercase tracking-wider text-red-400">Contradictions</span>
+            <CircleAlert size={16} className="text-urgency-critical" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-urgency-critical">Contradictions</span>
           </div>
           <div className="space-y-1">
             {result.contradictions_detected.map((c, i) => (
-              <p key={i} className="text-sm text-red-700 bg-red-50 rounded-lg px-3 py-2 border border-red-100">
+              <p key={i} className="text-sm text-[#9a5f5f] bg-[#f4eaea] rounded-lg px-3 py-2 border border-[#d8bcbc]">
                 {c}
               </p>
             ))}
@@ -325,13 +325,13 @@ export function TriageDetail({ result, trustedActionsLevel, onClose, allResults,
       {result.missing_information.length > 0 && (
         <div className="mb-5">
           <div className="flex items-center gap-2 mb-2">
-            <CircleHelp size={16} className="text-amber-400" />
-            <span className="text-xs font-semibold uppercase tracking-wider text-amber-500">Missing Information</span>
+            <CircleHelp size={16} className="text-urgency-high" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-urgency-high">Missing Information</span>
           </div>
           <ul className="space-y-1">
             {result.missing_information.map((m, i) => (
               <li key={i} className="text-sm text-slate-600 flex items-start gap-2">
-                <span className="text-amber-400 mt-1">&#8226;</span>
+                <span className="text-urgency-high mt-1">&#8226;</span>
                 {m}
               </li>
             ))}

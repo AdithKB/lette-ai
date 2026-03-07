@@ -32,7 +32,7 @@ export function MessageInput({ onSend, isProcessing }: MessageInputProps) {
         <select
           value={propertyId}
           onChange={e => setPropertyId(e.target.value)}
-          className="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-lette-indigo/30 focus:border-lette-indigo"
+          className="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-lette-blue/25 focus:border-lette-blue"
         >
           {properties.map(p => (
             <option key={p.id} value={p.id}>{p.name}</option>
@@ -45,7 +45,7 @@ export function MessageInput({ onSend, isProcessing }: MessageInputProps) {
           onChange={e => setMessage(e.target.value)}
           placeholder="Paste or type an inbound message to triage..."
           disabled={isProcessing}
-          className="flex-1 text-sm bg-slate-50 border border-slate-200 rounded-lg px-4 py-2 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-lette-indigo/30 focus:border-lette-indigo disabled:opacity-50"
+          className="flex-1 text-sm bg-slate-50 border border-slate-200 rounded-lg px-4 py-2 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-lette-blue/25 focus:border-lette-blue disabled:opacity-50"
         />
 
         <button
@@ -54,7 +54,7 @@ export function MessageInput({ onSend, isProcessing }: MessageInputProps) {
           className={cn(
             'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all',
             message.trim() && !isProcessing
-              ? 'bg-lette-indigo text-white hover:bg-indigo-600 cursor-pointer'
+              ? 'bg-lette-blue text-white hover:bg-[#255a85] cursor-pointer'
               : 'bg-slate-100 text-slate-400 cursor-not-allowed'
           )}
         >

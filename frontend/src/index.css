@@ -2,17 +2,17 @@
 @import "tailwindcss";
 
 @theme {
-  --color-slate-925: #0a0f1a;
-  --color-slate-875: #111827;
-  --color-lette-blue: #3b82f6;
-  --color-lette-cyan: #06b6d4;
-  --color-lette-indigo: #6366f1;
-  --color-urgency-critical: #ef4444;
-  --color-urgency-high: #f97316;
-  --color-urgency-medium: #eab308;
-  --color-urgency-low: #22c55e;
-  --color-ai-blue: #dbeafe;
-  --color-ai-border: #93c5fd;
+  --color-slate-925: #eef4f8;
+  --color-slate-875: #e3edf5;
+  --color-lette-blue: #2f6fa3;
+  --color-lette-cyan: #4f87b4;
+  --color-lette-indigo: #3d78ab;
+  --color-urgency-critical: #b86a6a;
+  --color-urgency-high: #c29b5a;
+  --color-urgency-medium: #7c8ea3;
+  --color-urgency-low: #5c8a72;
+  --color-ai-blue: #ecf3f9;
+  --color-ai-border: #c8dceb;
   --font-display: 'Playfair Display', serif;
   --font-sans: 'DM Sans', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
@@ -23,14 +23,14 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #f8fafc;
+  background: #f7fafc;
 }
 
 /* Scrollbar styling */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #475569; }
+::-webkit-scrollbar-thumb { background: #9fb3c4; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #7f97ab; }
 
 /* Slider styling */
 input[type="range"] {
@@ -38,7 +38,7 @@ input[type="range"] {
   appearance: none;
   height: 6px;
   border-radius: 3px;
-  background: linear-gradient(90deg, #22c55e, #eab308, #f97316, #ef4444);
+  background: linear-gradient(90deg, #5c8a72, #7c8ea3, #c29b5a, #b86a6a);
   outline: none;
 }
 input[type="range"]::-webkit-slider-thumb {
@@ -48,7 +48,7 @@ input[type="range"]::-webkit-slider-thumb {
   height: 20px;
   border-radius: 50%;
   background: white;
-  border: 3px solid #6366f1;
+  border: 3px solid #3d78ab;
   cursor: pointer;
   box-shadow: 0 2px 8px rgba(0,0,0,0.3);
   transition: transform 0.15s ease;
@@ -68,8 +68,8 @@ input[type="range"]::-webkit-slider-thumb:hover {
 }
 
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
-  50% { box-shadow: 0 0 16px 4px rgba(239, 68, 68, 0.3); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(184, 106, 106, 0); }
+  50% { box-shadow: 0 0 14px 3px rgba(184, 106, 106, 0.2); }
 }
 .pulse-critical {
   animation-name: slideUp, pulse-glow;

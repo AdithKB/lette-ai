@@ -24,46 +24,46 @@ interface TriageQueueProps {
 const urgencyConfig: Record<UrgencyLevel, { color: string; bg: string; icon: React.ReactNode; label: string }> = {
   [UrgencyLevel.CRITICAL]: {
     color: 'text-urgency-critical',
-    bg: 'bg-red-500/10 border-red-500/30',
+    bg: 'bg-[#f4eaea] border-[#d8bcbc]',
     icon: <AlertTriangle size={16} />,
     label: 'CRITICAL',
   },
   [UrgencyLevel.HIGH]: {
     color: 'text-urgency-high',
-    bg: 'bg-orange-500/10 border-orange-500/30',
+    bg: 'bg-[#f8f3e7] border-[#e4d5b0]',
     icon: <ShieldAlert size={16} />,
     label: 'HIGH',
   },
   [UrgencyLevel.MEDIUM]: {
     color: 'text-urgency-medium',
-    bg: 'bg-yellow-500/10 border-yellow-500/30',
+    bg: 'bg-[#edf3f8] border-[#c7d7e5]',
     icon: <Clock size={16} />,
     label: 'MEDIUM',
   },
   [UrgencyLevel.LOW]: {
     color: 'text-urgency-low',
-    bg: 'bg-green-500/10 border-green-500/30',
+    bg: 'bg-[#eaf2ed] border-[#c5d9cc]',
     icon: <CheckCircle2 size={16} />,
     label: 'LOW',
   },
 }
 
 const roleColors: Record<string, string> = {
-  tenant: 'bg-blue-100 text-blue-700',
-  landlord: 'bg-purple-100 text-purple-700',
-  contractor: 'bg-amber-100 text-amber-700',
-  prospect: 'bg-emerald-100 text-emerald-700',
+  tenant: 'bg-blue-50 text-blue-700',
+  landlord: 'bg-slate-100 text-slate-700',
+  contractor: 'bg-[#f3f0e6] text-[#8a7646]',
+  prospect: 'bg-[#eaf2ed] text-[#4f7d66]',
   internal_staff: 'bg-slate-100 text-slate-700',
-  legal_regulator: 'bg-red-100 text-red-700',
+  legal_regulator: 'bg-[#f4eaea] text-[#9a5f5f]',
   unknown: 'bg-gray-100 text-gray-700',
 }
 
 const riskColors: Record<string, string> = {
-  habitability: 'bg-orange-50 text-orange-600 ring-orange-200',
-  safety: 'bg-red-50 text-red-600 ring-red-200',
-  legal: 'bg-violet-50 text-violet-600 ring-violet-200',
-  financial: 'bg-amber-50 text-amber-600 ring-amber-200',
-  reputational: 'bg-rose-50 text-rose-600 ring-rose-200',
+  habitability: 'bg-[#f8f3e7] text-[#8a7646] ring-[#e4d5b0]',
+  safety: 'bg-[#f4eaea] text-[#9a5f5f] ring-[#d8bcbc]',
+  legal: 'bg-[#ecf3f9] text-[#3d78ab] ring-[#c8dceb]',
+  financial: 'bg-[#edf3f8] text-[#5f738a] ring-[#c7d7e5]',
+  reputational: 'bg-[#f1f4f7] text-[#617386] ring-[#d1dbe4]',
 }
 
 // Sort: critical > high > medium > low, then by confidence descending
@@ -129,16 +129,16 @@ export function TriageQueue({ results, trustedActionsLevel, onSelectResult, sele
                 'animate-slide-up w-full text-left rounded-xl border p-4 transition-all duration-200 cursor-pointer',
                 needsReview && result.urgency === UrgencyLevel.CRITICAL && 'pulse-critical',
                 isSelected
-                  ? 'border-lette-indigo bg-indigo-50/50 shadow-md'
+                  ? 'border-lette-indigo bg-[#f2f7fb] shadow-md'
                   : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-sm',
               )}
               style={{ animationDelay: `${index * 60}ms` }}
             >
               {/* Human Review Banner */}
               {needsReview && (
-                <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 mb-3">
-                  <Eye size={14} className="text-amber-600 shrink-0" />
-                  <span className="text-xs font-semibold text-amber-700 uppercase tracking-wide">
+                <div className="flex items-center gap-2 bg-[#f7f3e8] border border-[#e5d6ad] rounded-lg px-3 py-1.5 mb-3">
+                  <Eye size={14} className="text-[#8c7245] shrink-0" />
+                  <span className="text-xs font-semibold text-[#8c7245] uppercase tracking-wide">
                     Manual Approval Required
                   </span>
                 </div>
@@ -161,7 +161,7 @@ export function TriageQueue({ results, trustedActionsLevel, onSelectResult, sele
                       {result.sender_role.replace('_', ' ')}
                     </span>
                     {result.is_mundane_question && (
-                      <span className="flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-cyan-50 text-cyan-600">
+                      <span className="flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[#ecf3f9] text-[#3d78ab]">
                         <Bot size={10} /> Auto-reply
                       </span>
                     )}
@@ -214,10 +214,10 @@ export function TriageQueue({ results, trustedActionsLevel, onSelectResult, sele
                         className={cn(
                           'h-full rounded-full transition-all',
                           result.overall_confidence >= 0.9
-                            ? 'bg-green-500'
+                            ? 'bg-[#5c8a72]'
                             : result.overall_confidence >= 0.8
-                              ? 'bg-amber-500'
-                              : 'bg-red-500'
+                              ? 'bg-[#9a8a5f]'
+                              : 'bg-[#b86a6a]'
                         )}
                         style={{ width: `${result.overall_confidence * 100}%` }}
                       />
