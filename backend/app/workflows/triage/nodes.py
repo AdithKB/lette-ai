@@ -2,10 +2,14 @@ import uuid
 from typing import Any, Dict, List
 from sqlalchemy import select
 from sqlalchemy.orm import joinedload
+from sqlalchemy.orm.attributes import flag_modified
+from datetime import datetime, timezone
 from langchain_core.messages import HumanMessage, SystemMessage
 from backend.app.db.session import SessionLocal
 from backend.app.db.repositories.thread import ThreadRepository
 from backend.app.db.models.thread import Thread
+from backend.app.db.models.message import Message
+from backend.app.db.models.actor import Actor
 from backend.app.db.models.property import Property
 from backend.app.workflows.triage.state import TriageState
 from backend.app.workflows.triage.modeling import get_model
@@ -27,9 +31,9 @@ def load_context(state: TriageState) -> Dict[str, Any]:
 
 def _load_context_with_db(db, thread_id) -> Dict[str, Any]:
     thread_repo = ThreadRepository(db)
-    # Fetch thread with property for better grounding
+    # Fetch thread with property and messages (joined with sender actor)
     query = select(Thread).options(
-        joinedload(Thread.messages),
+        joinedload(Thread.messages).joinedload(Message.sender_actor),
         joinedload(Thread.property)
     ).where(Thread.id == thread_id)
     thread = db.scalars(query).unique().first()
@@ -43,6 +47,14 @@ def _load_context_with_db(db, thread_id) -> Dict[str, Any]:
         key=lambda m: m.thread_position if m.thread_position is not None else 0
     )
     
+    # Identify sender and fetch memory
+    sender_memory = {}
+    if sorted_messages:
+        # Get the sender of the most recent message to represent the "current" actor context
+        last_message = sorted_messages[-1]
+        if last_message.sender_actor:
+            sender_memory = last_message.sender_actor.memory_json or {}
+
     lc_messages = [
         HumanMessage(
             content=(
@@ -61,6 +73,7 @@ def _load_context_with_db(db, thread_id) -> Dict[str, Any]:
         "external_thread_id": thread.external_thread_id,
         "current_status": thread.current_status,
         "urgency_level": thread.urgency_level,
+        "sender_memory": sender_memory,
     }
     
     if thread.property:
@@ -127,8 +140,68 @@ def assess_thread(state: TriageState) -> Dict[str, Any]:
     
     messages = [SystemMessage(content=system_prompt)] + state["messages"]
     
+    # Inject sender memory into first message if available
+    if state["context"].get("sender_memory"):
+        memory_str = "\n".join([f"- {k}: {v}" for k, v in state["context"]["sender_memory"].items()])
+        memory_msg = SystemMessage(content=f"PAST USER MEMORY (RELEVANT FACTS FROM PREVIOUS INTERACTIONS):\n{memory_str}")
+        # Insert after system prompt but before messages
+        messages.insert(1, memory_msg)
+
     try:
         assessment = structured_llm.invoke(messages)
         return {"assessment": assessment}
     except Exception as e:
         return {"errors": [f"Model assessment failed: {str(e)}"]}
+
+def update_memory(state: TriageState) -> Dict[str, Any]:
+    """
+    Node to update the sender's memory based on the triage assessment.
+    """
+    assessment = state.get("assessment")
+    if not assessment:
+        return {}
+    
+    thread_id = state["thread_id"]
+    db = state.get("metadata", {}).get("db")
+    
+    # Internal function to update memory in DB
+    def _update(db_session):
+        # Find the last message's actor
+        msg_query = select(Message).where(Message.thread_id == thread_id).order_by(Message.sent_at.desc()).limit(1)
+        last_msg = db_session.scalars(msg_query).first()
+        if not last_msg or not last_msg.sender_actor_id:
+            return
+            
+        actor = db_session.get(Actor, last_msg.sender_actor_id)
+        if not actor:
+            return
+            
+        current_memory = actor.memory_json or {}
+        
+        # Simple heuristic: store extracted entities and summary as memory
+        # In a real app, this would be more selective or LLM-driven
+        new_facts = {
+            "last_topic": assessment.topic,
+            "last_summary": assessment.summary,
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }
+        
+        # Merge extracted entities into memory
+        if assessment.extracted_entities:
+            for k, v in assessment.extracted_entities.items():
+                if v:
+                    current_memory[f"fact_{k}"] = v
+                
+        current_memory.update(new_facts)
+        actor.memory_json = current_memory
+        flag_modified(actor, "memory_json")
+        db_session.add(actor)
+        db_session.commit()
+
+    if db:
+        _update(db)
+    else:
+        with SessionLocal() as db_session:
+            _update(db_session)
+            
+    return {}
