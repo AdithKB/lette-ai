@@ -124,3 +124,38 @@ class EventType(str, Enum):
     ASSIGNED = "assigned"
     OVERRIDDEN = "overridden"
     ACTION_TAKEN = "action_taken"
+
+
+# --- Frontend-facing enums (mirrors frontend/src/types.ts) ---
+
+
+class SenderRole(str, Enum):
+    TENANT = "tenant"
+    LANDLORD = "landlord"
+    CONTRACTOR = "contractor"
+    PROSPECT = "prospect"
+    INTERNAL_STAFF = "internal_staff"
+    LEGAL_REGULATOR = "legal_regulator"
+    UNKNOWN = "unknown"
+
+
+class MessageIntent(str, Enum):
+    MAINTENANCE_REQUEST = "maintenance_request"
+    RENT_PAYMENT_ISSUE = "rent_payment_issue"
+    LEGAL_COMPLIANCE = "legal_compliance"
+    LEASE_QUESTION = "lease_question"
+    MUNDANE_QUESTION = "mundane_question"
+    COMPLAINT = "complaint"
+    SCHEDULING = "scheduling"
+    PROSPECT_INQUIRY = "prospect_inquiry"
+    CONTRACTOR_UPDATE = "contractor_update"
+    ESCALATION = "escalation"
+    GENERAL_INQUIRY = "general_inquiry"
+
+
+class RiskTag(str, Enum):
+    HABITABILITY = "habitability"
+    SAFETY = "safety"
+    LEGAL = "legal"
+    FINANCIAL = "financial"
+    REPUTATIONAL = "reputational"

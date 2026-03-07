@@ -1,4 +1,13 @@
+import axios from 'axios'
+import type { TriageResult, AuditLogEntry } from '../types'
+
+const api = axios.create({
+  baseURL: 'http://localhost:8000',
+})
+
 export const API_BASE = '/api/v1'
+
+// --- Team's v1 endpoints ---
 
 export async function fetchQueue(filters: any = {}) {
   const params = new URLSearchParams()
@@ -6,7 +15,7 @@ export async function fetchQueue(filters: any = {}) {
   if (filters.urgency) params.append('urgency', filters.urgency)
   if (filters.property_id) params.append('property_id', filters.property_id)
   if (filters.review_required !== undefined) params.append('review_required', String(filters.review_required))
-  
+
   const res = await fetch(`${API_BASE}/queue?${params.toString()}`)
   if (!res.ok) throw new Error('Failed to fetch queue')
   return res.json()
@@ -28,4 +37,31 @@ export async function fetchThreadDetail(threadId: string) {
   const res = await fetch(`${API_BASE}/threads/${threadId}`)
   if (!res.ok) throw new Error('Failed to fetch thread detail')
   return res.json()
+}
+
+// --- Demo triage endpoints ---
+
+export async function processMessage(message: string, propertyId: string): Promise<TriageResult> {
+  const { data } = await api.post<TriageResult>('/api/messages/process', {
+    message,
+    property_id: propertyId,
+  })
+  return data
+}
+
+export async function fetchAuditLog(): Promise<AuditLogEntry[]> {
+  const { data } = await api.get<AuditLogEntry[]>('/api/audit-log')
+  return data
+}
+
+export async function getAutonomyThreshold(): Promise<number> {
+  const { data } = await api.get<{ autonomy_threshold: number }>('/api/config/autonomy-threshold')
+  return data.autonomy_threshold
+}
+
+export async function setAutonomyThreshold(value: number): Promise<number> {
+  const { data } = await api.put<{ autonomy_threshold: number }>('/api/config/autonomy-threshold', {
+    autonomy_threshold: value,
+  })
+  return data.autonomy_threshold
 }

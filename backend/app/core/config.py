@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     # LLM Configuration
     openai_api_key: Optional[str] = Field(default=None, alias="OPENAI_API_KEY")
     anthropic_api_key: Optional[str] = Field(default=None, alias="ANTHROPIC_API_KEY")
+    google_api_key: Optional[str] = Field(default=None, alias="GOOGLE_API_KEY")
     default_model: str = Field(default="gpt-4o", alias="DEFAULT_MODEL")
     temperature: float = Field(default=0.0, alias="LLM_TEMPERATURE")
 
