@@ -56,11 +56,11 @@ Triage the following message:
 
 
 def get_llm():
-    """Get the best available LLM (prefers Anthropic, falls back to OpenAI)."""
+    """Get the best available LLM (prefers Groq, then Anthropic, Google, OpenAI)."""
     settings = get_settings()
+    groq_key = settings.groq_api_key or os.environ.get("GROQ_API_KEY", "")
     anthropic_key = settings.anthropic_api_key or os.environ.get("ANTHROPIC_API_KEY", "")
     openai_key = settings.openai_api_key or os.environ.get("OPENAI_API_KEY", "")
-
     google_key = settings.google_api_key or os.environ.get("GOOGLE_API_KEY", "")
 
     if anthropic_key:
@@ -69,13 +69,20 @@ def get_llm():
     elif google_key:
         from langchain_google_genai import ChatGoogleGenerativeAI
         return ChatGoogleGenerativeAI(model="gemini-2.5-flash", temperature=0, google_api_key=google_key)
+    elif groq_key:
+        from langchain_groq import ChatGroq
+        return ChatGroq(model="llama-3.3-70b-versatile", temperature=0, api_key=groq_key)
     elif openai_key:
         from langchain_openai import ChatOpenAI
         return ChatOpenAI(model="gpt-4o", temperature=0, api_key=openai_key)
     else:
         raise RuntimeError(
-            "No LLM API key found. Set GOOGLE_API_KEY, ANTHROPIC_API_KEY, or OPENAI_API_KEY in .env or environment."
+            "No LLM API key found. Set GOOGLE_API_KEY, ANTHROPIC_API_KEY, GROQ_API_KEY, or OPENAI_API_KEY in .env or environment."
         )
+
+
+def _is_groq(llm) -> bool:
+    return type(llm).__name__ == "ChatGroq"
 
 
 def build_triage_chain():
@@ -90,7 +97,27 @@ def build_triage_chain():
 
 
 async def run_triage(message: str, kb_context: str) -> TriageResult:
-    """Invoke the triage chain and return a validated TriageResult."""
+    """Invoke the triage chain and return a validated TriageResult.
+
+    For Groq/Llama models that may fail strict tool validation,
+    falls back to a simpler prompt-based JSON approach.
+    """
+    import json as _json
+
     chain = build_triage_chain()
-    result = await chain.ainvoke({"message": message, "kb_context": kb_context})
-    return result
+    try:
+        result = await chain.ainvoke({"message": message, "kb_context": kb_context})
+        return result
+    except Exception:
+        # Fallback: use raw LLM with json_mode for providers with strict validation
+        llm = get_llm()
+        fallback_llm = llm.bind(response_format={"type": "json_object"})
+        schema_hint = _json.dumps(TriageResult.model_json_schema(), indent=2).replace("{", "{{").replace("}", "}}")
+        fallback_prompt = ChatPromptTemplate.from_messages([
+            ("system", SYSTEM_PROMPT + f"\n\nRespond with valid JSON matching this exact schema:\n{schema_hint}"),
+            ("human", HUMAN_PROMPT),
+        ])
+        fallback_chain = fallback_prompt | fallback_llm
+        raw_result = await fallback_chain.ainvoke({"message": message, "kb_context": kb_context})
+        data = _json.loads(raw_result.content)
+        return TriageResult.model_validate(data)

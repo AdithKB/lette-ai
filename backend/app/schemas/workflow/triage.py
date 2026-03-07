@@ -68,9 +68,10 @@ class TriageWorkflowInput(BaseModel):
 
 
 class RecommendedAction(BaseModel):
+    model_config = {"populate_by_name": True}
     action: str
-    owner: str
-    due_urgency: str
+    owner: str = Field(default="Property Manager")
+    due_urgency: str = Field(default="medium", alias="time_urgency")
 
 
 class TriageResult(BaseModel):
