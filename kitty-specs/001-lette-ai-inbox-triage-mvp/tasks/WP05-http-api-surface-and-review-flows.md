@@ -1,0 +1,157 @@
+---
+work_package_id: WP05
+title: HTTP API Surface and Review Flows
+lane: planned
+dependencies:
+- WP02
+- WP03
+- WP04
+subtasks:
+- T022
+- T023
+- T024
+- T025
+- T026
+- T027
+phase: Phase 4 - API Contract and Review Flows
+assignee: ''
+agent: ''
+shell_pid: ''
+review_status: ''
+reviewed_by: ''
+review_feedback: ''
+history:
+- timestamp: '2026-03-07T15:12:36Z'
+  lane: planned
+  agent: system
+  shell_pid: ''
+  action: Prompt generated via /spec-kitty.tasks
+requirement_refs:
+- FR-006
+- FR-007
+- FR-008
+- FR-012
+- FR-015
+- NFR-004
+- C-004
+- C-005
+---
+
+# Work Package Prompt: WP05 – HTTP API Surface and Review Flows
+
+## Objectives & Success Criteria
+
+- Expose the first stable frontend-consumable HTTP API for the foundation.
+- Support ingestion, queue, detail, triage trigger, status update, override, and audit retrieval flows.
+- Align the implemented API with the foundation OpenAPI contract.
+
+## Context & Constraints
+
+- Source docs:
+  - `/home/maksym/Work/proj/lette_challenge/kitty-specs/001-lette-ai-inbox-triage-mvp/contracts/openapi-foundation.yaml`
+  - `/home/maksym/Work/proj/lette_challenge/kitty-specs/001-lette-ai-inbox-triage-mvp/plan.md`
+  - `/home/maksym/Work/proj/lette_challenge/kitty-specs/001-lette-ai-inbox-triage-mvp/data-model.md`
+- Route handlers should remain thin.
+- API payloads must be typed Pydantic models, not ORM serialization by accident.
+- The queue and detail endpoints are the frontend unblockers for this milestone.
+
+## Implementation Command
+
+```bash
+source /home/maksym/Work/proj/lette_challenge/.venv/bin/activate && spec-kitty implement WP05 --base WP04
+```
+
+## Subtasks & Detailed Guidance
+
+### Subtask T022 – Implement service and ingestion trigger routes
+- **Purpose**: Expose the operational entrypoints needed for the composed application.
+- **Steps**:
+  - Implement health/readiness route registration if not already fully wired.
+  - Add dataset ingestion trigger route and triage trigger route.
+- **Files**:
+  - `backend/app/api/routes/system.py`
+  - `backend/app/api/routes/ingest.py`
+  - `backend/app/api/routes/triage.py`
+- **Parallel?**: No.
+
+### Subtask T023 – Implement queue listing endpoint
+- **Purpose**: Provide the primary dashboard list surface.
+- **Steps**:
+  - Implement queue repository/service queries.
+  - Return typed queue summary payloads aligned with the contract.
+- **Files**:
+  - `backend/app/api/routes/queue.py`
+  - `backend/app/schemas/api/queue.py`
+  - relevant service/repository modules
+- **Parallel?**: No.
+
+### Subtask T024 – Implement case/thread/entity/document detail endpoints
+- **Purpose**: Expose the detail surfaces frontend work will rely on immediately.
+- **Steps**:
+  - Implement case detail endpoint.
+  - Implement thread detail endpoint with messages, assessments, and recommendations.
+  - Implement entity detail and document detail endpoints.
+- **Files**:
+  - `backend/app/api/routes/cases.py`
+  - `backend/app/api/routes/threads.py`
+  - `backend/app/api/routes/entities.py`
+  - `backend/app/api/routes/documents.py`
+- **Parallel?**: No.
+
+### Subtask T025 – Implement status, override, and audit endpoints
+- **Purpose**: Support review workflows and traceable human intervention.
+- **Steps**:
+  - Implement case status update route.
+  - Implement override creation route.
+  - Implement audit-history retrieval shape where needed.
+- **Files**:
+  - `backend/app/api/routes/cases.py`
+  - `backend/app/api/routes/overrides.py`
+  - supporting services/repositories
+- **Parallel?**: No.
+
+### Subtask T026 – Wire dependencies and consistent error handling
+- **Purpose**: Keep the API layer composable and predictable.
+- **Steps**:
+  - Centralize service construction and request-scoped dependencies.
+  - Standardize validation and domain error translation.
+- **Files**:
+  - `backend/app/api/dependencies.py`
+  - `backend/app/api/errors.py` or equivalent
+- **Parallel?**: Yes.
+
+### Subtask T027 – Align emitted OpenAPI contract output
+- **Purpose**: Prevent API drift from breaking frontend work.
+- **Steps**:
+  - Compare implemented routes and schemas to `openapi-foundation.yaml`.
+  - Update one or the other deliberately where mismatches exist.
+  - Ensure the generated OpenAPI output stays frontend-usable.
+- **Files**:
+  - `backend/app/main.py`
+  - `kitty-specs/001-lette-ai-inbox-triage-mvp/contracts/openapi-foundation.yaml` if required
+- **Parallel?**: Yes.
+
+## Test Strategy
+
+- Verify:
+  - queue returns typed summary objects
+  - detail routes return linked context
+  - status and override writes persist correctly
+  - triage trigger is reachable and returns a typed execution response
+
+## Risks & Mitigations
+
+- **Risk**: Handlers leak storage shape to clients.
+  - **Mitigation**: Return explicit response models only.
+- **Risk**: OpenAPI contract drifts from implementation.
+  - **Mitigation**: Treat contract alignment as a dedicated subtask, not an afterthought.
+
+## Review Guidance
+
+- Confirm routes map cleanly to the contract file.
+- Confirm error handling is consistent across route modules.
+- Confirm queue payloads are summary-oriented and detail payloads are richer but still typed.
+
+## Activity Log
+
+- 2026-03-07T15:12:36Z – system – lane=planned – Prompt created.
