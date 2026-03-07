@@ -19,6 +19,7 @@ dependencies = [
     "sqlalchemy>=2.0.43",
     "spec-kitty-cli",
     "uvicorn>=0.37.0",
+    "langchain-google-genai>=4.2.1",
 ]
 
 [tool.uv.sources]

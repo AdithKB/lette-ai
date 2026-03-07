@@ -18,15 +18,14 @@ class Settings(BaseSettings):
         alias="DATABASE_URL",
     )
 
-    # LLM Configuration
-    openai_api_key: Optional[str] = Field(default=None, alias="OPENAI_API_KEY")
-    anthropic_api_key: Optional[str] = Field(default=None, alias="ANTHROPIC_API_KEY")
-    default_model: str = Field(default="gpt-4o", alias="DEFAULT_MODEL")
-    temperature: float = Field(default=0.0, alias="LLM_TEMPERATURE")
+    # LLM provider configuration
+    google_api_key: str = Field(default="", alias="GOOGLE_API_KEY")
+    llm_model: str = Field(default="gemini-2.0-flash", alias="LLM_MODEL")
 
-    # LangFuse Configuration
-    langfuse_public_key: Optional[str] = Field(default=None, alias="LANGFUSE_PUBLIC_KEY")
-    langfuse_secret_key: Optional[str] = Field(default=None, alias="LANGFUSE_SECRET_KEY")
+    # LangFuse observability (disabled by default for local PoC)
+    langfuse_enabled: bool = Field(default=False, alias="LANGFUSE_ENABLED")
+    langfuse_public_key: str = Field(default="", alias="LANGFUSE_PUBLIC_KEY")
+    langfuse_secret_key: str = Field(default="", alias="LANGFUSE_SECRET_KEY")
     langfuse_host: str = Field(default="https://cloud.langfuse.com", alias="LANGFUSE_HOST")
 
     model_config = SettingsConfigDict(

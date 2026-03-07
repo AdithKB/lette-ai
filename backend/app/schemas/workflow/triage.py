@@ -20,6 +20,8 @@ class TriageOutputSchema(BaseModel):
     extracted_entities: Dict[str, Any] = Field(description="Entities like names, dates, amounts extracted")
     urgency: UrgencyLevel = Field(default=UrgencyLevel.LOW)
     risk_tags: List[str] = Field(default_factory=list)
+    missing_information: List[str] = Field(default_factory=list, description="Information gaps that materially block recommended action")
+    contradictions: List[str] = Field(default_factory=list, description="Contradictions against known facts, thread history, lease context, or prior promises")
     summary: str = Field(description="Concise summary of the situation")
     rationale: str = Field(description="Internal reasoning for classification and urgency")
     policy_flags: Dict[str, bool] = Field(default_factory=dict, description="Flags based on company policies")

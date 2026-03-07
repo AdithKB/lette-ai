@@ -23,6 +23,8 @@ def test_triage_output_schema_valid():
                 "metadata": {}
             }
         ],
+        "missing_information": [],
+        "contradictions": [],
         "evidence": []
     }
     result = TriageOutputSchema(**data)

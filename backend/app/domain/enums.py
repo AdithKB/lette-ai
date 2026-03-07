@@ -67,6 +67,33 @@ class EvidenceKind(str, Enum):
     TEXT_SNIPPET = "text_snippet"
     DOCUMENT_REFERENCE = "document_reference"
     HISTORICAL_FACT = "historical_fact"
+    DATE_REFERENCE = "date_reference"
+    MONETARY_AMOUNT = "monetary_amount"
+    ENTITY_NAME = "entity_name"
+
+
+class RiskTag(str, Enum):
+    """Risk categories attached to a triage assessment."""
+    HABITABILITY = "habitability"
+    SAFETY = "safety"
+    LEGAL = "legal"
+    FINANCIAL = "financial"
+    REPUTATIONAL = "reputational"
+
+
+class MessageIntent(str, Enum):
+    """Primary intent extracted from a message thread."""
+    MAINTENANCE_REQUEST = "maintenance_request"
+    RENT_PAYMENT_ISSUE = "rent_payment_issue"
+    LEGAL_COMPLIANCE = "legal_compliance"
+    LEASE_QUESTION = "lease_question"
+    MUNDANE_QUESTION = "mundane_question"
+    COMPLAINT = "complaint"
+    SCHEDULING = "scheduling"
+    PROSPECT_INQUIRY = "prospect_inquiry"
+    CONTRACTOR_UPDATE = "contractor_update"
+    ESCALATION = "escalation"
+    GENERAL_INQUIRY = "general_inquiry"
 
 
 class OverrideTargetType(str, Enum):

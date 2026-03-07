@@ -61,15 +61,17 @@ def assess_thread(state: TriageState) -> Dict[str, Any]:
     structured_llm = model.with_structured_output(TriageOutputSchema)
     
     system_prompt = (
-        "You are an AI property management assistant for Lette. "
-        "Your task is to triage an incoming email thread. "
-        "Classify the sender, extract key entities (names, units, dates), "
-        "determine urgency, and recommend next actions based on Lette's policies. "
-        "Lette policies: \n"
-        "- Maintenance issues with water or heat are CRITICAL.\n"
-        "- Late payment inquiries are HIGH urgency.\n"
-        "- General inquiries are LOW urgency.\n"
-        "Always provide evidence by referencing the specific message_id."
+        "You are an AI property management assistant for Lette.\n\n"
+        "Your task is to triage an incoming email thread and output a comprehensive assessment.\n"
+        "Follow these rules strictly:\n\n"
+        "1. IDENTIFY SENDER & TOPIC: Understand who is writing (tenant, landlord, contractor) and what the core issue is.\n"
+        "2. EXTRACT ENTITIES: Find dates, unit numbers, names, and monetary amounts.\n"
+        "3. DETERMINE URGENCY: Score as critical, high, medium, or low. Water/heat failure is CRITICAL. Late payments are HIGH.\n"
+        "4. TAG RISKS: Apply tags if applicable (habitability, safety, legal, financial, reputational).\n"
+        "5. MISSING INFORMATION: Detect gaps that materially block taking a recommended action. If key details like unit number, access times, or invoice copies are missing, output them as specific missing_information strings.\n"
+        "6. CONTRADICTIONS: Look for things the sender says that conflict with established context (e.g. 'I didn't hear back' vs thread history). List them in the contradictions field.\n"
+        "7. RECOMMENDATIONS: Propose specific, operational next actions. Assign an owner (e.g. 'Maintenance Team', 'Property Manager').\n\n"
+        "Always provide evidence snippets by referencing the exact text and standardise rationale."
     )
     
     messages = [SystemMessage(content=system_prompt)] + state["messages"]

@@ -54,10 +54,13 @@ def run_triage(
         config["callbacks"] = [cb]
     
     # Execute Graph
+    print("DEBUG: Before app.invoke")
     final_state = app.invoke(initial_state, config=config)
+    print("DEBUG: After app.invoke")
     
     # Persistence (Subtask T019)
     if final_state.get("assessment") and not final_state.get("errors"):
+        print("DEBUG: Getting DB and saving assessment")
         db = _metadata.get("db")
         if db:
             repo = AssessmentRepository(db)

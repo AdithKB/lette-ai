@@ -1,10 +1,16 @@
 import pytest
 import uuid
 from typing import Generator
+import sqlalchemy
+import sqlalchemy.pool
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, Session
 from fastapi.testclient import TestClient
 from unittest.mock import patch, MagicMock
+
+import os
+os.environ["DATABASE_URL"] = "sqlite+pysqlite:///./test.db"
+os.environ["LANGFUSE_ENABLED"] = "false"
 
 from backend.app.core.config import get_settings
 from backend.app.db.base import Base
@@ -15,7 +21,10 @@ settings = get_settings()
 
 @pytest.fixture(scope="session")
 def engine():
-    return create_engine(settings.database_url)
+    # Use SQLite file for tests to avoid background tasks creating empty DBs
+    database_url = "sqlite+pysqlite:///./test.db"
+    engine = create_engine(database_url, connect_args={"check_same_thread": False}, poolclass=sqlalchemy.pool.StaticPool)
+    return engine
 
 @pytest.fixture(scope="session")
 def tables(engine):
