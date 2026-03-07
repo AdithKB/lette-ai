@@ -1,7 +1,6 @@
 # Lette AI: Desired Functionality
 
 ## Specification from business owner
-### Purpose
 
 Property managers deal with large volumes of communication from tenants, landlords, contractors, and prospects, often in messy, unstructured formats.
 
