@@ -136,7 +136,7 @@ Ingesting from multiple channels is a non-feature for now - operate via HTTP req
 **Why:** Communication handling is team-based; unassigned tasks lead to dropped issues.
 
 #### 11) Support for adding documentation
-**What:** Owners can add standard type documents (PDFs; docx, or simple Markdown documents) to entities; the files will be processed by the system.
+**What:** Owners can add standard type documents (PDFs; docx, or simple Markdown documents) to entities. The system should be able to answer questions about these documents.
 
 **Why:** There are documents in many transactions. Have the landlords reduce complexity the system using and answering documents ahead of time. 
 
