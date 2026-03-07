@@ -13,6 +13,7 @@ from .actor_resolution import (
     ActorResolutionCandidateRepository,
     ActorResolutionCorrectionRepository,
 )
+from .entity_workspace import EntityWorkspaceRepository
 
 __all__ = [
     "ActorRepository",
@@ -28,4 +29,5 @@ __all__ = [
     "ActorResolutionDecisionRepository",
     "ActorResolutionCandidateRepository",
     "ActorResolutionCorrectionRepository",
+    "EntityWorkspaceRepository",
 ]

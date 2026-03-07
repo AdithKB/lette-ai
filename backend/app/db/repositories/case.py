@@ -5,7 +5,11 @@ import uuid
 
 from backend.app.db.models.case import Case
 from backend.app.db.models.thread import Thread
-from backend.app.db.models.assessment import Assessment
+from backend.app.db.models.assessment import Assessment, AssessmentEvidence
+from backend.app.db.models.actor import Actor
+from backend.app.db.models.lease import Lease
+from backend.app.db.models.message import Message
+from backend.app.db.models.property import Property
 from backend.app.db.repositories.base import BaseRepository
 from backend.app.domain.enums import CaseStatus, UrgencyLevel
 
@@ -125,4 +129,32 @@ class CaseRepository(BaseRepository[Case]):
             joinedload(self.model.primary_thread),
             joinedload(self.model.assessments).joinedload(Assessment.recommended_actions)
         ).where(self.model.id == case_id)
+        return self.db.scalars(query).unique().first()
+
+    def get_workspace_detail(self, case_id: uuid.UUID) -> Optional[Case]:
+        query = (
+            select(self.model)
+            .options(
+                joinedload(self.model.owner_actor),
+                joinedload(self.model.property)
+                .joinedload(Property.leases)
+                .joinedload(Lease.unit),
+                joinedload(self.model.primary_thread)
+                .joinedload(Thread.messages)
+                .joinedload(Message.sender_actor)
+                .joinedload(Actor.unit),
+                joinedload(self.model.primary_thread)
+                .joinedload(Thread.messages)
+                .joinedload(Message.documents),
+                joinedload(self.model.primary_thread).joinedload(Thread.audit_events),
+                joinedload(self.model.primary_thread).joinedload(Thread.property),
+                joinedload(self.model.assessments).joinedload(Assessment.recommended_actions),
+                joinedload(self.model.assessments)
+                .joinedload(Assessment.evidence)
+                .joinedload(AssessmentEvidence.message)
+                .joinedload(Message.sender_actor),
+                joinedload(self.model.audit_events),
+            )
+            .where(self.model.id == case_id)
+        )
         return self.db.scalars(query).unique().first()

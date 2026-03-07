@@ -6,6 +6,7 @@ from backend.app.db.repositories.actor_resolution import (
     ActorResolutionCorrectionRepository,
     ActorResolutionDecisionRepository,
 )
+from backend.app.db.repositories.entity_workspace import EntityWorkspaceRepository
 from backend.app.schemas.api.entities import (
     ActorResolutionCandidateRecord,
     ActorResolutionCorrectionRecord,
@@ -13,6 +14,8 @@ from backend.app.schemas.api.entities import (
     ActorResolutionDetail,
     ActorResolutionEvidenceRecord,
     EntityDetail,
+    EntityWorkspaceDetail,
+    EntityWorkspaceType,
 )
 
 router = APIRouter(prefix="/v1/entities", tags=["entities"])
@@ -32,6 +35,18 @@ def get_entity_detail(
         display_name=actor.display_name or actor.email or "Unknown",
         history_summary=f"Role: {actor.role_title}, Org: {actor.organization_name}"
     )
+
+
+@router.get("/{entity_type}/{entity_id}/workspace", response_model=EntityWorkspaceDetail)
+def get_entity_workspace(
+    entity_type: EntityWorkspaceType,
+    entity_id: uuid.UUID,
+    workspace_repo: EntityWorkspaceRepository = Depends(get_repository(EntityWorkspaceRepository)),
+):
+    workspace = workspace_repo.get_workspace(entity_type=entity_type, entity_id=entity_id)
+    if workspace is None:
+        raise HTTPException(status_code=404, detail="Entity workspace not found")
+    return workspace
 
 
 @router.get("/resolution/messages/{message_id}", response_model=ActorResolutionDetail)
