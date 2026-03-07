@@ -24,6 +24,7 @@ interface SidebarProps {
   totalItems: number
   criticalCount: number
   reviewCount: number
+  agingCount: number
   selectedPropertyName: string | null
 }
 
@@ -45,6 +46,7 @@ export function Sidebar({
   totalItems,
   criticalCount,
   reviewCount,
+  agingCount,
   selectedPropertyName,
 }: SidebarProps) {
   const activePropertyName = selectedPropertyName ?? 'Citynorth Quarter'
@@ -77,7 +79,7 @@ export function Sidebar({
       </div>
 
       {/* Stats row */}
-      <div className="px-6 pb-4 grid grid-cols-3 gap-2">
+      <div className="px-6 pb-4 grid grid-cols-2 gap-2">
         <div className="bg-slate-875 rounded-lg p-2.5 text-center">
           <div className="text-lg font-bold font-mono">{totalItems}</div>
           <div className="text-[10px] text-slate-400 uppercase tracking-wider">Total</div>
@@ -86,9 +88,13 @@ export function Sidebar({
           <div className="text-lg font-bold font-mono text-urgency-critical">{criticalCount}</div>
           <div className="text-[10px] text-slate-400 uppercase tracking-wider">Critical</div>
         </div>
-        <div className="bg-slate-875 rounded-lg p-2.5 text-center">
+        <div className="bg-slate-875 rounded-lg p-2.5 text-center border border-amber-500/30">
           <div className="text-lg font-bold font-mono text-amber-400">{reviewCount}</div>
-          <div className="text-[10px] text-slate-400 uppercase tracking-wider">Review</div>
+          <div className="text-[10px] text-slate-400 uppercase tracking-wider text-amber-500/70">Review</div>
+        </div>
+        <div className="bg-slate-875 rounded-lg p-2.5 text-center border border-rose-500/30">
+          <div className="text-lg font-bold font-mono text-rose-400">{agingCount}</div>
+          <div className="text-[10px] text-slate-400 uppercase tracking-wider text-rose-500/70">Aging</div>
         </div>
       </div>
 

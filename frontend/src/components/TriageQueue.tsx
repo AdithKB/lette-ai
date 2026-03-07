@@ -16,6 +16,8 @@ interface TriageQueueProps {
   autonomyThreshold: number
   onSelectResult: (r: TriageResult) => void
   selectedId: string | null
+  filters: any
+  onFilterChange: (filters: any) => void
 }
 
 const urgencyConfig: Record<UrgencyLevel, { color: string; bg: string; icon: React.ReactNode; label: string }> = {
@@ -66,7 +68,7 @@ const riskColors: Record<string, string> = {
 // Sort: critical > high > medium > low, then by confidence descending
 const urgencyOrder = { critical: 0, high: 1, medium: 2, low: 3 }
 
-export function TriageQueue({ results, autonomyThreshold, onSelectResult, selectedId }: TriageQueueProps) {
+export function TriageQueue({ results, autonomyThreshold, onSelectResult, selectedId, filters, onFilterChange }: TriageQueueProps) {
   const sorted = [...results].sort((a, b) => {
     // Items needing human review float to the top
     const aReview = a.overall_confidence < autonomyThreshold ? 0 : 1
@@ -80,11 +82,36 @@ export function TriageQueue({ results, autonomyThreshold, onSelectResult, select
 
   return (
     <div className="p-6">
-      <div className="mb-6">
-        <h2 className="text-2xl font-display font-bold text-slate-900">Triage Queue</h2>
-        <p className="text-sm text-slate-500 mt-1">
-          {results.length} items &middot; {results.filter(r => r.overall_confidence < autonomyThreshold).length} requiring review
-        </p>
+      <div className="mb-6 flex items-end justify-between">
+        <div>
+          <h2 className="text-2xl font-display font-bold text-slate-900">Triage Queue</h2>
+          <p className="text-sm text-slate-500 mt-1">
+            {results.length} items &middot; {results.filter(r => (r.overall_confidence || 1.0) < autonomyThreshold).length} requiring review
+          </p>
+        </div>
+
+        <div className="flex gap-2">
+          <select 
+            value={filters.urgency || ''} 
+            onChange={e => onFilterChange({ ...filters, urgency: e.target.value || undefined })}
+            className="text-xs border border-slate-200 rounded px-2 py-1 bg-white"
+          >
+            <option value="">All Urgency</option>
+            <option value="critical">Critical</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+          <select 
+            value={filters.review_required === undefined ? '' : String(filters.review_required)} 
+            onChange={e => onFilterChange({ ...filters, review_required: e.target.value === '' ? undefined : e.target.value === 'true' })}
+            className="text-xs border border-slate-200 rounded px-2 py-1 bg-white"
+          >
+            <option value="">All Review States</option>
+            <option value="true">Review Required</option>
+            <option value="false">Auto-Triaged</option>
+          </select>
+        </div>
       </div>
 
       <div className="space-y-3">

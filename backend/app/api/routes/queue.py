@@ -52,6 +52,18 @@ def list_queue_items(
         confidence = 1.0
         review_req = False
         
+        extracted_dates = []
+        extracted_amounts = []
+        extracted_entities = []
+        urg_rat = ""
+        reas = ""
+        ev_snip = []
+        contra = []
+        miss = []
+        is_mundane = False
+        auto_draft = None
+        kb_cites = []
+        
         if latest_assessment:
             sender_info = latest_assessment.sender_classification_json or {}
             sender_name = sender_info.get("name", "Unknown")
@@ -59,6 +71,20 @@ def list_queue_items(
             risk_tags = latest_assessment.risk_tags_json or []
             confidence = latest_assessment.confidence_score
             review_req = latest_assessment.review_required
+            
+            structured = latest_assessment.structured_extraction_json or {}
+            extracted_dates = structured.get("dates", [])
+            extracted_amounts = structured.get("amounts", [])
+            extracted_entities = structured.get("entities", [])
+            urg_rat = latest_assessment.rationale_text or ""
+            reas = latest_assessment.summary_text or ""
+            ev_snip = [e.snippet_text for e in latest_assessment.evidence if e.snippet_text]
+            contra = latest_assessment.contradictions_json or []
+            miss = latest_assessment.missing_information_json or []
+            policy = latest_assessment.policy_flags_json or {}
+            is_mundane = policy.get("is_mundane", False)
+            auto_draft = policy.get("auto_response_draft")
+            kb_cites = policy.get("kb_citations", [])
 
         items.append(QueueItem(
             case_id=case.id,
@@ -70,13 +96,25 @@ def list_queue_items(
             sender_name=sender_name,
             sender_role=sender_role,
             property_name=case.property.name if case.property else None,
-            unit_identifier=thread.external_thread_id if thread else None, # Unit identifier might be in thread metadata
+            unit_identifier=thread.external_thread_id if thread else None,
             risk_tags=risk_tags,
             overall_confidence=confidence,
             review_required=review_req,
             opened_at=case.opened_at,
             latest_message_at=thread.latest_message_at if thread else None,
-            priority_reasons=reasons
+            priority_reasons=reasons,
+            
+            extracted_dates=extracted_dates,
+            extracted_amounts=extracted_amounts,
+            extracted_entities=extracted_entities,
+            urgency_rationale=urg_rat,
+            reasoning=reas,
+            evidence_snippets=ev_snip,
+            contradictions_detected=contra,
+            missing_information=miss,
+            is_mundane_question=is_mundane,
+            auto_response_draft=auto_draft,
+            knowledge_base_citations=kb_cites
         ))
         
     return QueueList(items=items)

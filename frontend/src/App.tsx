@@ -17,40 +17,44 @@ export default function App() {
   const [queue, setQueue] = useState<any[]>([])
   const [dashboard, setDashboard] = useState<any>(null)
   const [loading, setLoading] = useState(true)
+  const [filters, setFilters] = useState<any>({})
+
+  const loadData = async (currentFilters: any) => {
+    try {
+      setLoading(true)
+      const [queueData, dashboardData] = await Promise.all([
+        fetchQueue(currentFilters),
+        fetchDashboard()
+      ])
+      
+      // Map QueueItem to a format TriageQueue understands
+      const mappedQueue = queueData.items.map((item: any) => ({
+        ...item,
+        id: item.case_id,
+        topic_summary: item.summary,
+        original_subject: item.summary,
+        timestamp: item.opened_at,
+        recommended_actions: [],
+        is_mundane_question: false,
+      }))
+      
+      setQueue(mappedQueue)
+      setDashboard(dashboardData)
+    } catch (err) {
+      console.error('Failed to load data', err)
+      setQueue(mockTriageResults)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   useEffect(() => {
-    async function loadData() {
-      try {
-        setLoading(true)
-        const [queueData, dashboardData] = await Promise.all([
-          fetchQueue(),
-          fetchDashboard()
-        ])
-        
-        // Map QueueItem to a format TriageQueue understands
-        const mappedQueue = queueData.items.map((item: any) => ({
-          ...item,
-          id: item.case_id,
-          topic_summary: item.summary,
-          original_subject: item.summary, // Or fetch from thread if needed
-          timestamp: item.opened_at,
-          // Add missing fields to satisfy TriageResult type if needed
-          recommended_actions: [],
-          is_mundane_question: false,
-        }))
-        
-        setQueue(mappedQueue)
-        setDashboard(dashboardData)
-      } catch (err) {
-        console.error('Failed to load data', err)
-        // Fallback to mock data for demo if backend is not running
-        setQueue(mockTriageResults)
-      } finally {
-        setLoading(false)
-      }
-    }
-    loadData()
-  }, [])
+    loadData(filters)
+  }, [filters])
+
+  const handleFilterChange = (newFilters: any) => {
+    setFilters(newFilters)
+  }
 
   const handleSelectResult = async (result: any) => {
     try {
@@ -93,6 +97,7 @@ export default function App() {
         totalItems={dashboard?.total_open_cases ?? queue.length}
         criticalCount={dashboard?.critical_cases ?? queue.filter(r => r.urgency === 'critical').length}
         reviewCount={dashboard?.review_backlog ?? queue.filter(r => r.overall_confidence < autonomyThreshold).length}
+        agingCount={dashboard?.aging_backlog ?? 0}
         selectedPropertyName={selectedResult?.property_name ?? null}
       />
 
@@ -109,6 +114,8 @@ export default function App() {
               autonomyThreshold={autonomyThreshold}
               onSelectResult={handleSelectResult}
               selectedId={selectedResult?.id ?? null}
+              filters={filters}
+              onFilterChange={handleFilterChange}
             />
           ) : (
             <AuditLog autonomyThreshold={autonomyThreshold} />

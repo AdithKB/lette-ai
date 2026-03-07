@@ -26,6 +26,19 @@ class QueueItem(BaseModel):
     
     # Priority reasons (FR-006)
     priority_reasons: List[str] = []
+    
+    # Extra data for detail view mapping
+    extracted_dates: List[str] = []
+    extracted_amounts: List[str] = []
+    extracted_entities: List[str] = []
+    urgency_rationale: Optional[str] = None
+    reasoning: Optional[str] = None
+    evidence_snippets: List[str] = []
+    contradictions_detected: List[str] = []
+    missing_information: List[str] = []
+    is_mundane_question: bool = False
+    auto_response_draft: Optional[str] = None
+    knowledge_base_citations: List[str] = []
 
 class QueueList(BaseModel):
     items: List[QueueItem]
