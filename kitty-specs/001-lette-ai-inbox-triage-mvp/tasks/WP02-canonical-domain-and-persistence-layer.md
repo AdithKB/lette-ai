@@ -1,9 +1,12 @@
 ---
 work_package_id: WP02
 title: Canonical Domain and Persistence Layer
-lane: planned
+lane: "doing"
 dependencies:
 - WP01
+base_branch: 001-lette-ai-inbox-triage-mvp-WP01
+base_commit: b43ee708d7f0b2da74565fc780fe91a27cf6d032
+created_at: '2026-03-07T15:34:18.866774+00:00'
 subtasks:
 - T006
 - T007
@@ -13,7 +16,7 @@ subtasks:
 phase: Phase 2 - Persistence and Domain Layer
 assignee: ''
 agent: ''
-shell_pid: ''
+shell_pid: "63699"
 review_status: ''
 reviewed_by: ''
 review_feedback: ''
