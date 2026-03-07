@@ -1,7 +1,7 @@
 ---
 work_package_id: WP03
 title: Dataset Ingestion and Seed Pipeline
-lane: "for_review"
+lane: "done"
 dependencies:
 - WP02
 base_branch: 001-lette-ai-inbox-triage-mvp-WP02
@@ -17,8 +17,8 @@ phase: Phase 2 - Persistence and Domain Layer
 assignee: ''
 agent: Gemini
 shell_pid: '69668'
-review_status: ''
-reviewed_by: ''
+review_status: "approved"
+reviewed_by: "MRiabov"
 review_feedback: ''
 history:
 - timestamp: '2026-03-07T15:12:36Z'
@@ -135,3 +135,4 @@ source /home/maksym/Work/proj/lette_challenge/.venv/bin/activate && spec-kitty i
 - 2026-03-07T15:12:36Z – system – lane=planned – Prompt created.
 - 2026-03-07T15:43:48Z – Gemini – shell_pid=69668 – lane=doing – Assigned agent via workflow command
 - 2026-03-07T15:53:39Z – Gemini – shell_pid=69668 – lane=for_review – Ready for review: Implemented dataset ingestion pipeline, including importer logic, actor resolution, entity linking, and seed command. Successfully ingested 100 test emails.
+- 2026-03-07T15:56:01Z – Gemini – shell_pid=69668 – lane=done – Done override: WP03 already merged into main
