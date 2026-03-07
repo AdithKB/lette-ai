@@ -8,6 +8,11 @@ from .unit import UnitRepository
 from .assessment import AssessmentRepository
 from .override import OverrideRepository
 from .intake_event import IntakeEventRepository
+from .actor_resolution import (
+    ActorResolutionDecisionRepository,
+    ActorResolutionCandidateRepository,
+    ActorResolutionCorrectionRepository,
+)
 
 __all__ = [
     "ActorRepository",
@@ -20,4 +25,7 @@ __all__ = [
     "AssessmentRepository",
     "OverrideRepository",
     "IntakeEventRepository",
+    "ActorResolutionDecisionRepository",
+    "ActorResolutionCandidateRepository",
+    "ActorResolutionCorrectionRepository",
 ]

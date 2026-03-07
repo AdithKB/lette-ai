@@ -11,6 +11,11 @@ from .recommended_action import RecommendedAction
 from .override import Override
 from .audit_event import AuditEvent
 from .intake_event import IntakeEvent
+from .actor_resolution import (
+    ActorResolutionDecision,
+    ActorResolutionCandidate,
+    ActorResolutionCorrectionRule,
+)
 
 __all__ = [
     "Property",
@@ -27,4 +32,7 @@ __all__ = [
     "Override",
     "AuditEvent",
     "IntakeEvent",
+    "ActorResolutionDecision",
+    "ActorResolutionCandidate",
+    "ActorResolutionCorrectionRule",
 ]

@@ -76,7 +76,7 @@ def _load_context_with_db(db, thread_id) -> Dict[str, Any]:
             "address": getattr(prop, "address", "N/A"), # address might be in metadata_json
             "property_type": prop.property_type,
             "units": [
-                {"id": str(u.id), "unit_number": getattr(u, "unit_number", "N/A")}
+                {"id": str(u.id), "unit_label": u.unit_label}
                 for u in prop.units
             ],
             "active_leases": [
