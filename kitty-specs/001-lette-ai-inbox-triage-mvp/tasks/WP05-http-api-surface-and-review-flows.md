@@ -18,7 +18,7 @@ subtasks:
 - T027
 phase: Phase 4 - API Contract and Review Flows
 assignee: ''
-agent: ''
+agent: "GeminiCLI"
 shell_pid: "82530"
 review_status: ''
 reviewed_by: ''
@@ -158,3 +158,4 @@ source /home/maksym/Work/proj/lette_challenge/.venv/bin/activate && spec-kitty i
 ## Activity Log
 
 - 2026-03-07T15:12:36Z – system – lane=planned – Prompt created.
+- 2026-03-07T16:00:53Z – GeminiCLI – shell_pid=82530 – lane=doing – Assigned agent via workflow command
