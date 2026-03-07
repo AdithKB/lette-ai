@@ -59,11 +59,11 @@
 **Requirement Refs**: FR-002, FR-003, FR-004, FR-015, NFR-002, NFR-005, C-002, C-003
 
 ### Included Subtasks
-- [ ] T006 Define shared enums, identifiers, and value objects in `backend/app/domain/`.
-- [ ] T007 Implement SQLAlchemy base, session management, and core ORM models in `backend/app/db/`.
-- [ ] T008 Create Alembic configuration and the baseline migration for the canonical schema in `backend/app/db/migrations/`.
-- [ ] T009 Implement repository and transaction abstractions for messages, threads, cases, entities, assessments, and overrides in `backend/app/db/repositories/`.
-- [ ] T010 [P] Implement hard Pydantic shared, API, and workflow schemas in `backend/app/schemas/`.
+- [x] T006 Define shared enums, identifiers, and value objects in `backend/app/domain/`.
+- [x] T007 Implement SQLAlchemy base, session management, and core ORM models in `backend/app/db/`.
+- [x] T008 Create Alembic configuration and the baseline migration for the canonical schema in `backend/app/db/migrations/`.
+- [x] T009 Implement repository and transaction abstractions for messages, threads, cases, entities, assessments, and overrides in `backend/app/db/repositories/`.
+- [x] T010 [P] Implement hard Pydantic shared, API, and workflow schemas in `backend/app/schemas/`.
 
 ### Implementation Notes
 - Keep ORM models separate from Pydantic contracts even when fields overlap.
