@@ -36,8 +36,8 @@ Property managers receive communication across channels (email, SMS, portal note
 
 ### Non-Goals (Initial)
 1. Fully autonomous outbound communication without human approval.
-2. Replacing property-management systems of record.
-3. Solving full leasing/accounting workflows end-to-end.
+2. Solving full leasing/accounting workflows end-to-end.
+3. A strongly secured application - we currently need to support a simple POC (Impl detail: HTTP communication only )
 
 ### Primary User
 - Property Manager (individual contributor or team lead) responsible for daily inbox triage, vendor coordination, and tenant/owner communication.
@@ -47,6 +47,39 @@ Property managers receive communication across channels (email, SMS, portal note
 2. "Tell me what this message means in context."
 3. "Tell me what I should do next, and why."
 4. "Help me hand this off clearly if someone else should own it."
+
+### Entity Types (non-exhaustive)
+This defines the main domain objects Lette AI should recognize and link when processing communication.
+
+#### Sender / Actor entity types
+1. Tenant
+2. Landlord
+3. Contractor
+4. Prospect
+5. Internal Staff
+6. Legal / Regulator
+7. Unknown (fallback until resolved)
+
+#### Core business entities
+1. Property (building/site)
+2. Unit (apartment/house within a property)
+3. Person (individual contact)
+4. Organization (company/body, e.g., contractor company, ownership group, regulator)
+5. Thread (conversation grouping across messages)
+6. Message (single inbound/outbound communication item)
+7. Attachment / Document (PDF, DOCX, image, etc.)
+8. Issue / Case (normalized problem record, e.g., maintenance, payment dispute)
+9. Action Recommendation (AI-proposed next step, owner, due target)
+10. Urgency / Risk Assessment (priority level + risk tags + rationale)
+11. Assignment (who owns follow-up)
+12. Status (new, in-progress, waiting, resolved)
+
+#### Optional / likely v1.5+ entities
+1. Work Order (vendor dispatch and maintenance execution)
+2. Lease / Tenancy
+3. Payment / Arrears event
+4. SLA Policy (portfolio-specific response targets)
+5. Compliance Event (habitability, legal deadline, safety incident)
 
 ### Desired Functionality (What + Why)
 
@@ -102,7 +135,7 @@ Ingesting from multiple channels is a non-feature for now - operate via HTTP req
 **Why:** Communication handling is team-based; unassigned tasks lead to dropped issues.
 
 #### 11) Support for adding documentation
-**What:** Owners can add standard type documents (PDFs; docx, or simple Markdown documents) to entities; the 
+**What:** Owners can add standard type documents (PDFs; docx, or simple Markdown documents) to entities; the files will be processed by the system.
 
 **Why:** There are documents in many transactions. Have the landlords reduce complexity the system using and answering documents ahead of time. 
 
@@ -112,9 +145,18 @@ Ingesting from multiple channels is a non-feature for now - operate via HTTP req
 #### 13) Configurations
 The owner must be able to set the agency/autonomy of the model; essentially defining permissions and required human-in-the-loop interactions
 
-#### 14) Security and isolation - a tenant from one house wouldn't be able to query the data of a tenant from another house
+#### 14) Security and isolation; confidentiality
 
-15) 
+What: tenant from one house wouldn't be able to query the data of a tenant from another house
+
+Out of scope - a strongly secured application more than required (the app is currently a quality POC)
+
+#### 15) Agent robustness
+
+The agent must be robust - it won't refuse to the tenant "sorry, we don't have enough information". Try to answer best-effort, but if impossible, escalate directly to manager/owner.
+Also, the agent would identify itself as AI to the end user.
+
+#### 16) 
 
 
 
