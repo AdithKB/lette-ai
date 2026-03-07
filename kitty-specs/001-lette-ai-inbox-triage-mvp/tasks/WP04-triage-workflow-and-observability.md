@@ -16,7 +16,7 @@ subtasks:
 - T021
 phase: Phase 3 - AI Workflow and Observability Layer
 assignee: ''
-agent: ''
+agent: "GeminiCLI"
 shell_pid: "79050"
 review_status: ''
 reviewed_by: ''
@@ -149,3 +149,4 @@ source /home/maksym/Work/proj/lette_challenge/.venv/bin/activate && spec-kitty i
 ## Activity Log
 
 - 2026-03-07T15:12:36Z – system – lane=planned – Prompt created.
+- 2026-03-07T15:56:17Z – GeminiCLI – shell_pid=79050 – lane=doing – Assigned agent via workflow command
