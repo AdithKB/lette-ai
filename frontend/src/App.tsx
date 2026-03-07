@@ -5,17 +5,15 @@ import { TriageQueue } from './components/TriageQueue'
 import { AuditLog } from './components/AuditLog'
 import { TriageDetail } from './components/TriageDetail'
 import { MessageInput } from './components/MessageInput'
-import { SettingsView } from './components/SettingsView'
 import { mockTriageResults } from './mockData'
 import type { TriageResult } from './types'
 import { processMessage } from './lib/api'
 import { defaultResponseApproved } from './lib/trustedActions'
 
-type View = 'queue' | 'audit' | 'settings'
+type View = 'queue' | 'audit'
 
 export default function App() {
   const [trustedActionsLevel, setTrustedActionsLevel] = useState(1)
-  const [followupMockEnabled, setFollowupMockEnabled] = useState(false)
   const [activeView, setActiveView] = useState<View>('queue')
   const [selectedResult, setSelectedResult] = useState<TriageResult | null>(null)
   const [liveResults, setLiveResults] = useState<TriageResult[]>([])
@@ -24,10 +22,6 @@ export default function App() {
 
   // Combine live + mock results for display
   const allResults = [...liveResults, ...mockTriageResults]
-
-  const handleTrustedActionsLevelChange = useCallback((level: number) => {
-    setTrustedActionsLevel(level)
-  }, [])
 
   const handleSendMessage = useCallback(async (message: string, propertyId: string) => {
     setIsProcessing(true)
@@ -46,7 +40,6 @@ export default function App() {
     <div className="flex h-screen overflow-hidden bg-slate-50">
       {/* Sidebar */}
       <Sidebar
-        trustedActionsLevel={trustedActionsLevel}
         activeView={activeView}
         onViewChange={setActiveView}
         totalItems={allResults.length}
@@ -74,15 +67,8 @@ export default function App() {
                 filters={filters}
                 onFilterChange={setFilters}
               />
-            ) : activeView === 'audit' ? (
-              <AuditLog trustedActionsLevel={trustedActionsLevel} />
             ) : (
-              <SettingsView
-                trustedActionsLevel={trustedActionsLevel}
-                onTrustedActionsLevelChange={handleTrustedActionsLevelChange}
-                followupMockEnabled={followupMockEnabled}
-                onFollowupMockEnabledChange={setFollowupMockEnabled}
-              />
+              <AuditLog trustedActionsLevel={trustedActionsLevel} />
             )}
           </div>
 

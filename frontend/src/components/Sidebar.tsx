@@ -4,10 +4,8 @@ import {
   LayoutDashboard,
   ScrollText,
   Zap,
-  ShieldCheck,
   Eye,
   BookOpen,
-  Settings,
   Wifi,
   Phone,
   Trash2,
@@ -16,12 +14,10 @@ import {
   Car,
   Clock,
 } from 'lucide-react'
-import { getTrustedActionsLabel } from '../lib/trustedActions'
 
 interface SidebarProps {
-  trustedActionsLevel: number
-  activeView: 'queue' | 'audit' | 'settings'
-  onViewChange: (v: 'queue' | 'audit' | 'settings') => void
+  activeView: 'queue' | 'audit'
+  onViewChange: (v: 'queue' | 'audit') => void
   totalItems: number
   criticalCount: number
   reviewCount: number
@@ -40,7 +36,6 @@ const categoryIcon: Record<string, React.ReactNode> = {
 }
 
 export function Sidebar({
-  trustedActionsLevel,
   activeView,
   onViewChange,
   totalItems,
@@ -52,7 +47,6 @@ export function Sidebar({
   const activePropertyName = selectedPropertyName ?? 'Citynorth Quarter'
   const activePropertyId = propertyNameToId[activePropertyName] ?? 'prop_001'
   const filteredKB = mockKnowledgeBase.filter(e => e.property_id === activePropertyId)
-  const trustedActionsLabel = getTrustedActionsLabel(trustedActionsLevel)
 
   return (
     <aside className="w-80 bg-slate-925 text-white flex flex-col h-screen shrink-0">
@@ -115,38 +109,7 @@ export function Sidebar({
           <ScrollText size={18} />
           RTB Audit Log
         </button>
-        <button
-          onClick={() => onViewChange('settings')}
-          className={cn(
-            'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer',
-            activeView === 'settings'
-              ? 'bg-lette-indigo/20 text-lette-cyan'
-              : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-          )}
-        >
-          <Settings size={18} />
-          Settings
-        </button>
       </nav>
-
-      <div className="mx-4 border-t border-slate-700/50" />
-
-      {/* Trusted Actions Summary */}
-      <div className="px-6 py-5">
-        <div className="flex items-center gap-2 mb-3">
-          <ShieldCheck size={16} className="text-lette-indigo" />
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">Trusted Actions</span>
-        </div>
-        <div className="flex justify-between items-center">
-          <span className="font-mono text-sm font-bold text-white">L{trustedActionsLevel}</span>
-          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">
-            {trustedActionsLabel}
-          </span>
-        </div>
-        <p className="text-[11px] text-slate-500 mt-2 leading-relaxed">
-          Configure default approvals in Settings.
-        </p>
-      </div>
 
       <div className="mx-4 border-t border-slate-700/50" />
 
