@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from typing import TYPE_CHECKING, List, Optional
 
 from sqlalchemy import ForeignKey, String, JSON, Uuid, DateTime, Enum as SQLEnum
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship, foreign
 
 from backend.app.db.base import Base, IDMixin, TimestampMixin
 from backend.app.domain.enums import CaseStatus, CaseType, UrgencyLevel
@@ -37,7 +37,11 @@ class Case(Base, IDMixin, TimestampMixin):
     property: Mapped[Optional["Property"]] = relationship("Property", back_populates="cases")
     assessments: Mapped[List["Assessment"]] = relationship("Assessment", back_populates="case")
     recommended_actions: Mapped[List["RecommendedAction"]] = relationship("RecommendedAction", back_populates="case")
-    overrides: Mapped[List["Override"]] = relationship("Override")
+    overrides: Mapped[List["Override"]] = relationship(
+        "Override",
+        primaryjoin="and_(Override.target_type=='case', foreign(Override.target_id)==Case.id)",
+        viewonly=True,
+    )
     audit_events: Mapped[List["AuditEvent"]] = relationship("AuditEvent", primaryjoin="and_(AuditEvent.aggregate_type=='case', cast(Case.id, String)==AuditEvent.aggregate_id)", foreign_keys="AuditEvent.aggregate_id", viewonly=True)
 
     def __repr__(self) -> str:

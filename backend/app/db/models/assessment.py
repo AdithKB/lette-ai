@@ -2,7 +2,7 @@ import uuid
 from typing import TYPE_CHECKING, List, Optional
 
 from sqlalchemy import ForeignKey, String, JSON, Uuid, Enum as SQLEnum
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship, foreign
 
 from backend.app.db.base import Base, IDMixin, TimestampMixin
 from backend.app.domain.enums import UrgencyLevel, EvidenceKind
@@ -34,7 +34,11 @@ class Assessment(Base, IDMixin, TimestampMixin):
     case: Mapped[Optional["Case"]] = relationship("Case", back_populates="assessments")
     recommended_actions: Mapped[List["RecommendedAction"]] = relationship("RecommendedAction", back_populates="assessment")
     evidence: Mapped[List["AssessmentEvidence"]] = relationship("AssessmentEvidence", back_populates="assessment")
-    overrides: Mapped[List["Override"]] = relationship("Override")
+    overrides: Mapped[List["Override"]] = relationship(
+        "Override",
+        primaryjoin="and_(Override.target_type=='assessment', foreign(Override.target_id)==Assessment.id)",
+        viewonly=True,
+    )
 
     def __repr__(self) -> str:
         return f"<Assessment(id={self.id}, urgency={self.urgency_level})>"

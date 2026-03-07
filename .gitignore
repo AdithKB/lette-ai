@@ -20,3 +20,7 @@ dist/
 .github/copilot/
 .kittify/.dashboard
 .kittify/missions/__pycache__/
+
+# Python
+__pycache__/
+*.py[cod]

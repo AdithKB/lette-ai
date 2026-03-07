@@ -2,7 +2,7 @@ import uuid
 from typing import TYPE_CHECKING, List, Optional
 
 from sqlalchemy import ForeignKey, String, Uuid, Enum as SQLEnum
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship, foreign
 
 from backend.app.db.base import Base, IDMixin, TimestampMixin
 from backend.app.domain.enums import ActionStatus
@@ -26,7 +26,11 @@ class RecommendedAction(Base, IDMixin, TimestampMixin):
     # Relationships
     assessment: Mapped["Assessment"] = relationship("Assessment", back_populates="recommended_actions")
     case: Mapped[Optional["Case"]] = relationship("Case", back_populates="recommended_actions")
-    overrides: Mapped[List["Override"]] = relationship("Override")
+    overrides: Mapped[List["Override"]] = relationship(
+        "Override",
+        primaryjoin="and_(Override.target_type=='recommended_action', foreign(Override.target_id)==RecommendedAction.id)",
+        viewonly=True,
+    )
 
     def __repr__(self) -> str:
         return f"<RecommendedAction(id={self.id}, status={self.status})>"

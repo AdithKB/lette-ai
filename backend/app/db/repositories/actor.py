@@ -1,0 +1,19 @@
+from typing import Optional, List
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from backend.app.db.models.actor import Actor
+from backend.app.db.repositories.base import BaseRepository
+
+
+class ActorRepository(BaseRepository[Actor]):
+    def __init__(self, db: Session):
+        super().__init__(Actor, db)
+
+    def get_by_email(self, email: str) -> Optional[Actor]:
+        query = select(self.model).where(self.model.email == email)
+        return self.db.scalars(query).first()
+
+    def get_by_property(self, property_id: str) -> List[Actor]:
+        query = select(self.model).where(self.model.property_id == property_id)
+        return list(self.db.scalars(query).all())
