@@ -1,5 +1,7 @@
 import uuid
 from fastapi import APIRouter, Depends, BackgroundTasks
+from sqlalchemy.orm import Session
+from backend.app.api.dependencies import get_db
 from backend.app.schemas.api.triage import (
     MultiAgentOutreachRequest,
     MultiAgentOutreachResponse,
@@ -30,11 +32,13 @@ def run_thread_triage(
 def run_thread_outreach(
     thread_id: uuid.UUID,
     request: MultiAgentOutreachRequest,
+    db: Session = Depends(get_db),
 ):
     final_state = run_multi_agent_outreach(
         thread_id=thread_id,
         auto_send=request.auto_send,
         max_recipients=request.max_recipients,
+        metadata={"db": db},
     )
     sift_result = final_state.get("sift_result")
     outreach_result = final_state.get("outreach_result")
