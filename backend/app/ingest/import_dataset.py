@@ -15,9 +15,15 @@ def main():
         default="proptech-test-data.json",
         nargs="?"
     )
+    parser.add_argument(
+        "--input",
+        type=str,
+        help="Path to the JSON dataset file (alias for positional arg)"
+    )
     
     args = parser.parse_args()
-    file_path = Path(args.file_path)
+    file_path_str = args.input or args.file_path
+    file_path = Path(file_path_str)
     
     if not file_path.exists():
         print(f"Error: File not found at {file_path}")

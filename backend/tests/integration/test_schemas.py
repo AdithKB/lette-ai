@@ -1,64 +1,38 @@
 import uuid
-from datetime import datetime
 import pytest
 from pydantic import ValidationError
 
-from backend.app.schemas.api.property import PropertyCreate
-from backend.app.schemas.workflow.triage import TriageResult, SenderClassification, StructuredExtraction
-from backend.app.domain.enums import ActorType, UrgencyLevel
+from backend.app.schemas.workflow.triage import TriageOutputSchema, RecommendedActionSchema
+from backend.app.domain.enums import UrgencyLevel
 
 
-def test_property_schema_valid():
+def test_triage_output_schema_valid():
     data = {
-        "name": "Test Property",
-        "external_id": "EXT-001",
-        "property_type": "residential"
-    }
-    prop = PropertyCreate(**data)
-    assert prop.name == "Test Property"
-
-
-def test_triage_result_schema_valid():
-    data = {
-        "thread_id": uuid.uuid4(),
-        "sender": {
-            "display_name": "John Doe",
-            "email": "john@example.com",
-            "actor_type": ActorType.TENANT,
-            "confidence_score": 0.95,
-            "rationale": "Matches email in system"
-        },
-        "extraction": {
-            "intent": "maintenance_request",
-            "topic": "leaking_tap",
-            "entities": {"unit": "101"},
-            "dates": ["2026-03-07"],
-            "monetary_amounts": []
-        },
+        "sender_classification": {"type": "tenant"},
+        "extracted_entities": {"unit": "101"},
         "urgency": UrgencyLevel.MEDIUM,
         "risk_tags": ["maintenance"],
-        "summary": "Tenant John Doe reports a leaking tap in unit 101.",
+        "summary": "Leaking tap",
         "rationale": "Standard maintenance issue.",
+        "policy_flags": {"is_maintenance": True},
         "recommended_actions": [
             {
-                "action_text": "Dispatch plumber",
-                "suggested_owner": "Maintenance Team",
-                "priority": "medium",
-                "rationale": "Prevent water damage"
+                "action_type": "dispatch",
+                "description": "Send plumber",
+                "priority": 1,
+                "metadata": {}
             }
-        ]
+        ],
+        "evidence": []
     }
-    result = TriageResult(**data)
+    result = TriageOutputSchema(**data)
     assert result.urgency == UrgencyLevel.MEDIUM
-    assert result.sender.actor_type == ActorType.TENANT
+    assert result.summary == "Leaking tap"
 
 
 def test_triage_result_schema_invalid():
     data = {
-        "thread_id": "not-a-uuid",
-        "sender": {
-            "actor_type": "invalid_type"
-        }
+        "urgency": "invalid_urgency"
     }
     with pytest.raises(ValidationError):
-        TriageResult(**data)
+        TriageOutputSchema(**data)
