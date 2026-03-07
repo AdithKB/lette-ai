@@ -29,7 +29,6 @@ The goal is not to fully design the system here, but to make the core implementa
 6. PostgreSQL should store durable application state such as entities, threads, cases, memory, and configuration.
 7. SQLAlchemy should be used for persistence models and database access.
 8. Alembic should manage schema migrations.
-9. Pydantic models should be used as hard typed contracts for HTTP payloads, internal transfer objects, and structured AI inputs or outputs. Freeform `dict` contracts should be avoided unless the shape is genuinely open-ended.
 10. Pytest should be used primarily for integration tests, with unit tests used selectively where they add real value.
 11. Docker and Docker Compose should be the default local development and execution environment.
 

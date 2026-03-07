@@ -8,6 +8,7 @@ from .case import AssessmentSummary
 
 class MessageRecord(BaseModel):
     id: uuid.UUID
+    property_id: Optional[uuid.UUID] = None
     sent_at: datetime
     sender_display: str
     subject: Optional[str] = None
@@ -15,6 +16,7 @@ class MessageRecord(BaseModel):
 
 class ThreadDetail(BaseModel):
     id: uuid.UUID
+    property_id: Optional[uuid.UUID] = None
     status: str
     summary: Optional[str] = None
     urgency: UrgencyLevel

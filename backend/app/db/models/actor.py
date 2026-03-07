@@ -28,6 +28,7 @@ class Actor(Base, IDMixin, TimestampMixin):
     confidence_score: Mapped[Optional[float]] = mapped_column(Float)
     ambiguity_flag: Mapped[bool] = mapped_column(Boolean, default=False)
     metadata_json: Mapped[Optional[dict]] = mapped_column(JSON, default=dict)
+    memory_json: Mapped[Optional[dict]] = mapped_column(JSON, default=dict)
 
     # Relationships
     property: Mapped[Optional["Property"]] = relationship("Property")

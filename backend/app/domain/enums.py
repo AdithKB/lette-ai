@@ -8,8 +8,19 @@ class ActorType(str, Enum):
     PROSPECT = "prospect"
     INTERNAL = "internal"
     LEGAL = "legal"
-    SYSTEM = "SYSTEM"
+    SYSTEM = "system"
+    EXTERNAL = "external"
     UNKNOWN = "unknown"
+
+class ActorResolutionStatus(str, Enum):
+    RESOLVED = "resolved"
+    AMBIGUOUS = "ambiguous"
+    UNKNOWN = "unknown"
+
+
+class ActorResolutionSource(str, Enum):
+    AUTOMATED = "automated"
+    MANUAL_CORRECTION = "manual_correction"
 
 
 class UrgencyLevel(str, Enum):
@@ -61,6 +72,22 @@ class IngestionStatus(str, Enum):
     PROCESSING = "processing"
     COMPLETED = "completed"
     FAILED = "failed"
+
+
+class MessageSourceLabel(str, Enum):
+    EMAIL = "email"
+    SMS = "sms"
+    PORTAL = "portal"
+    CALL_TRANSCRIPT = "call_transcript"
+    MANUAL = "manual"
+
+
+class IntakeStatus(str, Enum):
+    RECEIVED = "received"
+    PARTIAL_INTAKE = "partial_intake"
+    REJECTED = "rejected"
+    DUPLICATE = "duplicate"
+    QUARANTINED = "quarantined"
 
 
 class EvidenceKind(str, Enum):
@@ -124,3 +151,38 @@ class EventType(str, Enum):
     ASSIGNED = "assigned"
     OVERRIDDEN = "overridden"
     ACTION_TAKEN = "action_taken"
+
+
+# --- Frontend-facing enums (mirrors frontend/src/types.ts) ---
+
+
+class SenderRole(str, Enum):
+    TENANT = "tenant"
+    LANDLORD = "landlord"
+    CONTRACTOR = "contractor"
+    PROSPECT = "prospect"
+    INTERNAL_STAFF = "internal_staff"
+    LEGAL_REGULATOR = "legal_regulator"
+    UNKNOWN = "unknown"
+
+
+class MessageIntent(str, Enum):
+    MAINTENANCE_REQUEST = "maintenance_request"
+    RENT_PAYMENT_ISSUE = "rent_payment_issue"
+    LEGAL_COMPLIANCE = "legal_compliance"
+    LEASE_QUESTION = "lease_question"
+    MUNDANE_QUESTION = "mundane_question"
+    COMPLAINT = "complaint"
+    SCHEDULING = "scheduling"
+    PROSPECT_INQUIRY = "prospect_inquiry"
+    CONTRACTOR_UPDATE = "contractor_update"
+    ESCALATION = "escalation"
+    GENERAL_INQUIRY = "general_inquiry"
+
+
+class RiskTag(str, Enum):
+    HABITABILITY = "habitability"
+    SAFETY = "safety"
+    LEGAL = "legal"
+    FINANCIAL = "financial"
+    REPUTATIONAL = "reputational"

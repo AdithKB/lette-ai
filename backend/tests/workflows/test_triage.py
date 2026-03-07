@@ -39,22 +39,29 @@ def test_run_triage_success(mock_get_model, db, thread_with_messages):
     mock_get_model.return_value = mock_llm
     
     expected_output = TriageOutputSchema(
+        topic="maintenance",
+        intent="report_issue",
         sender_classification={"type": "tenant", "intent": "maintenance_request"},
         extracted_entities={"location": "bathroom", "issue": "water leak"},
         urgency=UrgencyLevel.CRITICAL,
         risk_tags=["water_damage"],
         summary="Bathroom water leak",
         rationale="Water leaks are critical per policy",
+        missing_information=[],
+        contradictions=[],
         policy_flags={"is_maintenance": True},
         recommended_actions=[
             RecommendedActionSchema(
                 action_type="dispatch_contractor",
                 description="Call emergency plumber",
                 priority=1,
-                metadata={"suggested_owner": "maintenance_team"}
+                suggested_owner="maintenance_team",
+                due_target="1 hour"
             )
         ],
-        evidence=[]
+        evidence=[],
+        confidence_score=1.0,
+        review_required=False
     )
     
     mock_structured_llm = MagicMock()

@@ -3,7 +3,7 @@ from typing import Dict, Any, Optional
 
 from langgraph.graph import StateGraph, END
 from backend.app.workflows.triage.state import TriageState
-from backend.app.workflows.triage.nodes import load_context, assess_thread
+from backend.app.workflows.triage.nodes import load_context, assess_thread, update_memory
 from backend.app.db.session import SessionLocal
 from backend.app.db.repositories.assessment import AssessmentRepository
 from backend.app.core.observability import get_langfuse_callback
@@ -15,11 +15,13 @@ def create_triage_graph():
     # Add Nodes
     workflow.add_node("load_context", load_context)
     workflow.add_node("assess_thread", assess_thread)
+    workflow.add_node("update_memory", update_memory)
     
     # Define Edges
     workflow.set_entry_point("load_context")
     workflow.add_edge("load_context", "assess_thread")
-    workflow.add_edge("assess_thread", END)
+    workflow.add_edge("assess_thread", "update_memory")
+    workflow.add_edge("update_memory", END)
     
     return workflow.compile()
 
