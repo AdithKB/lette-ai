@@ -19,10 +19,10 @@ def reset_engine_cache() -> None:
 
 
 def is_database_ready() -> bool:
-    engine = get_engine()
     try:
+        engine = get_engine()
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
         return True
-    except (SQLAlchemyError, OSError):
+    except (SQLAlchemyError, OSError, ImportError):
         return False
