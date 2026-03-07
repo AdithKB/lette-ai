@@ -25,18 +25,47 @@ router = APIRouter(prefix="/api/messages", tags=["messages"])
 # Live triage results stored for Q&A context
 TRIAGE_RESULTS: list[TriageResult] = []
 
+# Pre-seeded triage summaries matching the frontend mock data.
+# This gives the Q&A chain context about items already in the queue.
+SEED_TRIAGE_CONTEXT: dict[str, list[str]] = {
+    "Citynorth Quarter": [
+        "- [CRITICAL] Eoin Byrne (tenant): Active water leak through bedroom ceiling from unit above — potential electrical hazard from water entering light fitting. | Apt 14B | Actions: 3 | Confidence: 0.96",
+        "- [LOW] Tenant Apt 12C (tenant): Tenant asking for the building WiFi password. | Apt 12C | Mundane — auto-responded | Confidence: 0.95",
+        "- [MEDIUM] Unknown Sender (unknown): Vague message with no clear intent — sender mentions 'my situation' without specifying a property, unit, or issue. | Actions: 2 | Confidence: 0.62",
+    ],
+    "Reds Works": [
+        "- [CRITICAL] Emer Crowley (tenant): Heating failure for 3 days with no response to prior reports. Tenant has infant — threatens RTB complaint. | Apt 22A | Actions: 3 | Confidence: 0.94",
+        "- [CRITICAL] Teresa Griffin (legal_regulator): Formal RTB dispute notification — tenant alleging 4-month unresolved damp/mould. Case Ref: DR-2026-0847. 28-day response deadline. | Apt 31C | Actions: 4 | Confidence: 0.98",
+        "- [HIGH] Fergus Kelly (tenant): Tenant disputes proposed 10% rent increase, citing RPZ 2% cap. Requests correct renewal figure. | Apt 5F | Actions: 3 | Confidence: 0.91",
+    ],
+    "Graylings": [
+        "- [HIGH] Mairead Coyne (contractor): Overdue invoice (19 days) for emergency lighting work. Contractor threatening to suspend future works across all properties. Invoice #4892 — 3,240 EUR + VAT. | Actions: 3 | Confidence: 0.93",
+    ],
+    "Ilah Residences": [
+        "- [MEDIUM] Haruka Tanaka (tenant): Formal notice to vacate at lease end (April 30th). Tenant relocating to Amsterdam. Requests move-out inspection and deposit return details. Pre-existing bathroom tile crack noted on move-in report. | Apt 3D | Actions: 4 | Confidence: 0.82",
+        "- [MEDIUM] Priya Kapoor (prospect): Corporate relocation inquiry for 4 units from TechCorp. High-value opportunity with corporate guarantee — ~96K EUR annual revenue. | Actions: 3 | Confidence: 0.91",
+    ],
+    "Thornbury Village": [
+        "- [MEDIUM] Aidan Carroll (tenant): Direct debit for March rent failed due to bank account change (AIB to Revolut). Tenant proactively seeking resolution. | Apt 7A | Actions: 3 | Confidence: 0.78",
+    ],
+}
+
 
 def format_triage_context(results: list[TriageResult], property_name: str) -> str:
+    # Start with seed data for this property
+    lines = list(SEED_TRIAGE_CONTEXT.get(property_name, []))
+
+    # Add any live triage results
     relevant = [r for r in results if r.property_name and property_name in r.property_name]
-    if not relevant:
-        return "No triage results yet for this property."
-    lines = []
     for r in relevant[:10]:
-        lines.append(
+        lines.insert(0,
             f"- [{r.urgency.value.upper()}] {r.sender_name} ({r.sender_role.value}): "
             f"{r.topic_summary} | Actions: {len(r.recommended_actions)} | "
             f"Confidence: {r.overall_confidence:.2f}"
         )
+
+    if not lines:
+        return "No triage results for this property."
     return "\n".join(lines)
 
 
