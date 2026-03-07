@@ -153,12 +153,12 @@
 **Requirement Refs**: FR-006, FR-007, FR-008, FR-012, FR-015, NFR-004, C-004, C-005
 
 ### Included Subtasks
-- [ ] T022 Implement health/readiness, dataset ingestion, and triage-trigger routes in `backend/app/api/routes/`.
-- [ ] T023 Implement queue listing and queue view-model shaping for frontend consumption.
-- [ ] T024 Implement case detail, thread detail, entity detail, and document detail endpoints.
-- [ ] T025 Implement case status updates, override creation, and audit-history retrieval endpoints.
-- [ ] T026 [P] Wire API dependencies, service orchestration, and consistent error handling across routes.
-- [ ] T027 Align emitted OpenAPI schema and response shapes with `kitty-specs/001-lette-ai-inbox-triage-mvp/contracts/openapi-foundation.yaml`.
+- [x] T022 Implement health/readiness, dataset ingestion, and triage-trigger routes in `backend/app/api/routes/`.
+- [x] T023 Implement queue listing and queue view-model shaping for frontend consumption.
+- [x] T024 Implement case detail, thread detail, entity detail, and document detail endpoints.
+- [x] T025 Implement case status updates, override creation, and audit-history retrieval endpoints.
+- [x] T026 [P] Wire API dependencies, service orchestration, and consistent error handling across routes.
+- [x] T027 Align emitted OpenAPI schema and response shapes with `kitty-specs/001-lette-ai-inbox-triage-mvp/contracts/openapi-foundation.yaml`.
 
 ### Implementation Notes
 - Return frontend-ready summary/detail payloads rather than exposing raw ORM models.
