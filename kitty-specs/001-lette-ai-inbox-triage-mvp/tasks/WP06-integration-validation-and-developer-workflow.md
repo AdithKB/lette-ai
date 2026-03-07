@@ -1,13 +1,16 @@
 ---
 work_package_id: WP06
 title: Integration Validation and Developer Workflow
-lane: planned
+lane: "doing"
 dependencies:
 - WP01
 - WP02
 - WP03
 - WP04
 - WP05
+base_branch: 001-lette-ai-inbox-triage-mvp-WP05
+base_commit: 577f30e47d57c277ae2c332542c8a8be04d97192
+created_at: '2026-03-07T16:07:13.154980+00:00'
 subtasks:
 - T028
 - T029
@@ -18,7 +21,7 @@ subtasks:
 phase: Phase 5 - Integration Test Coverage and Developer Workflow
 assignee: ''
 agent: ''
-shell_pid: ''
+shell_pid: "86699"
 review_status: ''
 reviewed_by: ''
 review_feedback: ''
