@@ -1,138 +1,223 @@
-# Lette AI Spec Packages
+# Lette AI Spec Packages (Post-Foundation)
 
-## Purpose
-This document defines the implementation packages for Lette AI across:
+## Scope of this document
+This is a product-spec packaging plan for work **after initial backend setup is complete**.
 
-1. Foundation capabilities in [`kitty-specs/001-lette-ai-inbox-triage-mvp/spec.md`](/home/maksym/Work/proj/lette_challenge/kitty-specs/001-lette-ai-inbox-triage-mvp/spec.md)
-2. Product functionality in [`specs/desired-functionality.md`](/home/maksym/Work/proj/lette_challenge/specs/desired-functionality.md)
+`In scope here`: what we are building and why, grouped for parallel implementation.
+`Not in scope here`: technical stack/setup details already covered in the foundation spec.
 
-It is the single implementation map for what gets built, in what priority, and what can run in parallel.
+## Goal
+Enable multiple developers on different machines to implement in parallel with minimal conflicts by splitting work into product-owned packages.
 
 ## Priority Levels
-1. `P0` Critical path. Required for a working end-to-end MVP foundation and triage flow.
-2. `P1` Product-complete PoC. Required to satisfy desired operational behavior and UX.
-3. `P2` Post-PoC extension. Valuable but intentionally deferred.
+1. `P0` Required for a usable MVP triage experience.
+2. `P1` Required for a strong PoC and operational confidence.
+3. `P2` Valuable extension after PoC.
 
-## Parallel Implementation Groups
+## Parallel Grouping Strategy
+Each group owns a distinct product surface so teams can work in parallel without stepping on each other:
 
-### Group A: Foundation Platform (`P0`)
-This group establishes stable contracts and infrastructure. Most of it is sequential, with test harness and API stubs able to start early.
+1. `Group A`: Triage Intelligence (understanding and recommendations)
+2. `Group B`: Manager Workflow Experience (queue, timelines, entity views)
+3. `Group C`: Trust, Review, and Controls (transparency, review, policy)
+4. `Group D`: Knowledge and Operations Memory (docs, SOPs, grounded answers)
+5. `Group E`: Advanced Quality (deeper checks and optimization)
 
-| Package ID | Priority | Package | Scope | Depends On |
-| --- | --- | --- | --- | --- |
-| A1 | P0 | Runtime and local stack | FastAPI app skeleton, Docker Compose, env contract, health/readiness endpoints. | None |
-| A2 | P0 | Domain schema and migrations | SQLAlchemy models for property/unit/person-org/lease/message/thread/case/document/assessment/recommendation/override/audit + Alembic. | A1 |
-| A3 | P0 | Typed contracts baseline | Pydantic request/response models for API and workflow boundaries; no freeform contracts by default. | A1 |
-| A4 | P0 | Dataset ingestion | Repeatable ingestion of `proptech-test-data.json` into normalized schema. | A2, A3 |
+---
 
-### Group B: Core Backend Lanes (`P0`, parallel after A2+A3)
-These lanes should be executed in parallel by separate owners once schema and typed contracts exist.
+## Group A: Triage Intelligence
+Owner surface: message/thread understanding and AI decision outputs.
 
-| Package ID | Priority | Package | Scope | Depends On |
-| --- | --- | --- | --- | --- |
-| B1 | P0 | API contract and endpoints | HTTP endpoints for queue, case, thread, entity, document, override, status updates, ingestion trigger, OpenAPI stability. | A2, A3, A4 |
-| B2 | P0 | AI triage workflow v1 | LangGraph/LangChain flow for sender role classification, intent/topic extraction, urgency/risk scoring, rationale, and recommended next actions. | A2, A3, A4 |
-| B3 | P0 | Assessment persistence and audit events | Store evidence-linked assessments/recommendations/overrides and event ordering for audit retrieval. | A2, A3, B1, B2 |
-| B4 | P0 | Developer observability | LangFuse tracing across workflow runs, model/tool calls, failures, and correlation IDs. | B2 |
-| B5 | P0 | Integration test harness | Pytest integration tests for startup, migration, ingestion, API retrievals, workflow run, override persistence, audit retrieval. | A1, A2, A3 |
+### SP-A1 Sender and Role Resolution (`P0`)
+**What**: Identify who a message is from and classify role (tenant, landlord, contractor, prospect, unknown) with confidence.
 
-### Group C: Operations UX and Collaboration (`P1`, parallel after B1+B3)
-Frontend and workflow collaboration features for daily property manager operations.
+**Why**: Correct actor identification determines urgency, routing, and correct next action.
 
-| Package ID | Priority | Package | Scope | Depends On |
-| --- | --- | --- | --- | --- |
-| C1 | P1 | Dashboard and triage queue UI | Polished case inbox/triage queue UX that reflects urgency and operational status. | B1, B3 |
-| C2 | P1 | Thread and case timeline view | Unified context pane with message history, lease/payment/maintenance context, prior actions, evidence, and reasoning. | B1, B3 |
-| C3 | P1 | Entity pages | Tenant/lease/property/unit/contractor/landlord pages with communication history, facts, linked docs, linked cases. | B1, B3 |
-| C4 | P1 | Handoff workflow | Assignment, notes, and status transitions (`new`, `in-progress`, `waiting`, `resolved`) for team coordination. | B1, B3 |
-| C5 | P1 | Exception review UX | Review queue for low-confidence and ambiguous outputs with approve/edit/reject/override actions. | B1, B3 |
-| C6 | P1 | Priority queue semantics | Queue ordering and filters for urgency, legal risk, aging, unanswered items, SLA risk, property, sender role, topic, status. | B1, B2, B3 |
+### SP-A2 Intent and Structured Extraction (`P0`)
+**What**: Extract intent/topics and concrete structured fields (dates, unit, issue type, amounts, requested times, names).
 
-### Group D: Trust, Controls, and Policy (`P1`, parallel after B2+B3)
-Governance and guardrail capabilities that make AI behavior operationally safe and explainable.
+**Why**: Structured understanding is required for reliable triage and downstream workflows.
 
-| Package ID | Priority | Package | Scope | Depends On |
-| --- | --- | --- | --- | --- |
-| D1 | P1 | End-user AI transparency | Every AI response explicitly identifies AI and explains reasoning + memory/context references in natural language. | B2, B3 |
-| D2 | P1 | Human-in-the-loop and autonomy control | Owner-configurable approval/edit/reject/override policy and model autonomy level by action type/risk tier. | B1, B3 |
-| D3 | P1 | SOP/templates/playbooks engine | Issue-type playbooks and response templates, with structured application in recommendations and responses. | B2, B3 |
-| D4 | P1 | Policy compliance checks | Detect and warn when recommendations/responses violate lease terms, SOP rules, or policy constraints. | D3, B2, B3 |
-| D5 | P1 | Portfolio configuration | Per-property/per-client configuration for urgency thresholds, SLAs, escalation chain, and communication policy/tone. | B1, B2, D2 |
+### SP-A3 Urgency and Risk Assessment (`P0`)
+**What**: Assign urgency level and risk tags with clear rationale.
 
-### Group E: Knowledge and Advanced Intelligence (`P1/P2`, parallel after B2+B3)
-Document-grounded reasoning and advanced quality improvements.
+**Why**: Managers must address dangerous/costly/time-sensitive items first.
 
-| Package ID | Priority | Package | Scope | Depends On |
-| --- | --- | --- | --- | --- |
-| E1 | P1 | Document ingestion and linking | Upload/support for PDF, DOCX, Markdown, extraction pipeline, and links to entities/cases/threads. | A2, A3, B1 |
-| E2 | P1 | Document and memory grounded Q&A | Answer operational questions from linked documentation and historical memory context. | E1, B2, B3 |
-| E3 | P1 | Missing-information detection | Identify missing fields/context and generate follow-up clarification questions to unblock action. | B2, B3 |
-| E4 | P2 | Contradiction detection | Detect conflicts against lease terms, known facts, and prior commitments in history. | B2, B3, D4 |
-| E5 | P1 | Contractor-first context support | Contractor entities as first-class with retained context/history and linked jobs for triage decisions. | A2, B1, B2 |
-| E6 | P1 | Agent robustness and escalation fallback | Best-effort answering behavior; if answer is impossible, escalate to manager/owner rather than hard refusal. | B2, D1 |
+### SP-A4 Recommended Next Actions (`P0`)
+**What**: Propose actionable next steps with suggested owner and due target.
 
-### Group F: Release Gates and Measurement (`P0/P1/P2`, continuous in parallel)
-Cross-cutting quality gates and outcomes tracking.
+**Why**: Managers need decision support, not just summaries.
 
-| Package ID | Priority | Package | Scope | Depends On |
-| --- | --- | --- | --- | --- |
-| F1 | P0 | Foundation NFR gates | Boot time, migration reliability, ingestion speed, typed validation failures, API responsiveness, trace completeness. | A1-A4, B1-B5 |
-| F2 | P1 | Product acceptance gates | End-to-end tests for queue semantics, exception flow, transparency behavior, SOP/policy checks, doc-grounded answers. | C1-C6, D1-D5, E1-E6 |
-| F3 | P2 | Success metrics instrumentation | Instrument and report triage time, time-to-first-action, correct-priority rate, SLA misses, user trust score. | C1-C6, D1-D5 |
+### SP-A5 Missing-Information Detection (`P1`)
+**What**: Detect missing context and generate clarifying follow-up questions.
 
-## Recommended Execution Order
-1. `P0` delivery: Group A + Group B + F1
-2. `P1` delivery (parallel lanes): Group C + Group D + Group E(`E1`,`E2`,`E3`,`E5`,`E6`) + F2
-3. `P2` delivery: Group E(`E4`) + F3
+**Why**: Many delays are caused by incomplete requests.
 
-## Parallelization Plan
-1. After `A2` and `A3` are stable, execute `B1`, `B2`, and `B5` in parallel.
-2. Execute `B4` in parallel with `B1` once `B2` has a runnable path.
-3. Once `B1` and `B3` stabilize contracts, execute `C1` through `C6` in parallel.
-4. Execute `D1`, `D2`, and `D3` in parallel, then `D4`, then `D5`.
-5. Execute `E1`, `E3`, and `E5` in parallel; execute `E2` after `E1`; execute `E6` after `D1`; execute `E4` last.
-6. Run `F1` continuously during `P0`, `F2` during `P1`, and `F3` in `P2`.
+### SP-A6 Agent Robustness and Escalation (`P1`)
+**What**: Best-effort answering behavior with escalation to manager when an answer is not possible.
 
-## Coverage Map (Functionality to Packages)
+**Why**: Hard refusals reduce usefulness in daily operations.
 
-| Functionality | Package(s) |
-| --- | --- |
-| Sender resolution and role classification | B2 |
-| Thread/context linking and persistent memory use | B2, C2, E2 |
-| Case inbox and issue grouping | B1, C1 |
-| Timeline/context view | C2 |
-| Intent/topic/structured extraction | B2 |
-| Urgency and risk scoring | B2, C6 |
-| Recommended next actions | B2, B3 |
-| Frontend dashboard quality | C1 |
-| Entity pages | C3 |
-| End-user AI transparency | D1 |
-| Explainability/auditability | B3, C2, D1 |
-| Confidence and exception review | C5, D2 |
-| Human-in-the-loop controls | D2, C5 |
-| Queue prioritization and filters | C6 |
-| Handoff and collaboration | C4 |
-| Documentation upload and use | E1, E2 |
-| SOP/templates/playbooks | D3 |
-| Portfolio configuration | D5 |
-| Contractor support | E5 |
-| Missing-information detection | E3 |
-| Contradiction detection | E4 |
-| Policy compliance checks | D4 |
-| Autonomy/agency configuration | D2, D5 |
-| Audit trail for recommendations/overrides/actions | B3 |
-| Developer observability | B4 |
-| Agent robustness and escalation | E6 |
-| FastAPI/Postgres/SQLAlchemy/Alembic/LangGraph/LangFuse/Pytest stack | A1, A2, B2, B4, B5 |
-| Stable HTTP contracts for frontend | B1, A3 |
-| Docker-based local development | A1 |
-| Integration-test-first boundary validation | B5, F1, F2 |
+---
 
-## Explicitly Deferred (`P2`)
-1. Production-grade multi-tenant security isolation.
-2. RBAC and advanced admin tooling.
-3. Notification system and complex operational tooling.
-4. Global search across all entities/messages/documents.
-5. External PMS/CRM/email/SMS/calendar/vendor integrations.
-6. Reporting consoles and evaluation/replay tooling.
-7. Data retention/redaction and production compliance hardening.
+## Group B: Manager Workflow Experience
+Owner surface: day-to-day manager UI and triage workflow behavior.
+
+### SP-B1 Case Inbox and Priority Queue (`P0`)
+**What**: Case-based inbox and triage queue prioritizing urgent/high-risk work.
+
+**Why**: Managers organize work by issues, not isolated messages.
+
+### SP-B2 Thread Timeline and Context View (`P0`)
+**What**: Unified thread context with relevant history, linked evidence, and prior actions.
+
+**Why**: Decisions require context reconstruction in one place.
+
+### SP-B3 Queue Filters and Sorting Rules (`P1`)
+**What**: Sorting/filtering by urgency, legal risk, aging, unanswered items, SLA risk, property, role, topic, status.
+
+**Why**: Teams need controllable triage views to manage real workloads.
+
+### SP-B4 Handoff and Collaboration (`P1`)
+**What**: Assignment, notes, and status transitions (`new`, `in-progress`, `waiting`, `resolved`).
+
+**Why**: Work is team-based and requires explicit ownership.
+
+### SP-B5 Entity-Centric Views (`P1`)
+**What**: Dedicated pages for tenant, lease, property, unit, contractor, landlord with linked communication/cases/docs.
+
+**Why**: Investigation often starts from an entity, not a thread.
+
+### SP-B6 Dashboard Quality and Product Polish (`P1`)
+**What**: Intentional, production-caliber dashboard UX for the triage workflow.
+
+**Why**: Product value is judged through operational usability.
+
+---
+
+## Group C: Trust, Review, and Controls
+Owner surface: explainability, human control, and policy-safe operation.
+
+### SP-C1 End-User AI Transparency (`P0`)
+**What**: Every AI response clearly states that it is AI and explains reasoning/context used.
+
+**Why**: Transparency is required for trust and responsible use.
+
+### SP-C2 Explainability and Evidence Visibility (`P0`)
+**What**: Show evidence snippets, confidence indicators, and memory references behind classifications/recommendations.
+
+**Why**: Operators need to verify and trust system decisions.
+
+### SP-C3 Exception Review Queue (`P0`)
+**What**: Dedicated review flow for low-confidence/ambiguous outputs.
+
+**Why**: Uncertain cases should be surfaced visibly instead of silently accepted.
+
+### SP-C4 Human-in-the-Loop Controls (`P0`)
+**What**: Approve/edit/reject/override controls before consequential actions.
+
+**Why**: Human judgment remains necessary in sensitive operations.
+
+### SP-C5 Policy Compliance Warnings (`P1`)
+**What**: Warn when proposed responses/actions may violate lease terms, SOPs, or policy.
+
+**Why**: AI must operate inside business/accountability constraints.
+
+### SP-C6 Portfolio and Autonomy Configuration (`P1`)
+**What**: Per-portfolio settings for urgency/SLA/escalation/tone, plus configurable AI autonomy/approval level.
+
+**Why**: Different portfolios require different operational rules.
+
+### SP-C7 Audit Trail (`P0`)
+**What**: Traceable history of recommendations, human overrides, and resulting outbound actions.
+
+**Why**: Teams need defensible records of what was suggested and what was done.
+
+---
+
+## Group D: Knowledge and Operations Memory
+Owner surface: document-grounded and policy-grounded operational intelligence.
+
+### SP-D1 Documentation Attachment and Linking (`P1`)
+**What**: Allow standard docs (PDF/DOCX/Markdown) to be attached to entities and accessible during triage.
+
+**Why**: Operational answers depend on reference documents.
+
+### SP-D2 Document-Grounded Q&A (`P1`)
+**What**: Answer routine questions using linked documents and relevant historical memory.
+
+**Why**: Reduces repetitive manager effort and improves answer consistency.
+
+### SP-D3 SOPs, Templates, and Playbooks (`P1`)
+**What**: Encode SOPs and response templates by issue type/event.
+
+**Why**: Property ops are repetitive; playbooks improve consistency and reviewability.
+
+### SP-D4 Contractor Context as First-Class (`P1`)
+**What**: Treat contractors as first-class entities with persistent context/history and linked jobs.
+
+**Why**: Contractor communication is core to operations even without full automation.
+
+---
+
+## Group E: Advanced Quality
+Owner surface: higher-order correctness and long-term quality outcomes.
+
+### SP-E1 Contradiction Detection (`P2`)
+**What**: Flag conflicts between new messages and known facts, lease terms, or prior commitments.
+
+**Why**: Prevents avoidable mistakes caused by inconsistent history.
+
+### SP-E2 Success Metrics and Outcome Tracking (`P2`)
+**What**: Track triage speed, time-to-first-action, prioritization accuracy, SLA misses, and trust score.
+
+**Why**: Confirms whether the product is improving real operational outcomes.
+
+---
+
+## Parallel Implementation Plan (Conflict-Aware)
+
+### Wave 1 (`P0`, parallel)
+Run in parallel:
+1. `Group A`: SP-A1 to SP-A4
+2. `Group B`: SP-B1 and SP-B2
+3. `Group C`: SP-C1, SP-C2, SP-C3, SP-C4, SP-C7
+
+Conflict rule:
+1. Group A owns AI output semantics.
+2. Group B owns manager workflow surfaces.
+3. Group C owns review/controls/transparency surfaces.
+
+### Wave 2 (`P1`, parallel)
+Run in parallel:
+1. `Group A`: SP-A5, SP-A6
+2. `Group B`: SP-B3 to SP-B6
+3. `Group C`: SP-C5, SP-C6
+4. `Group D`: SP-D1 to SP-D4
+
+Conflict rule:
+1. Group D owns knowledge-source behavior.
+2. Group C owns policy and autonomy rules.
+3. Group B owns presentation and workflow UX.
+
+### Wave 3 (`P2`, parallel)
+Run in parallel:
+1. `Group E`: SP-E1, SP-E2
+
+---
+
+## Package Summary by Priority
+
+### `P0`
+1. SP-A1, SP-A2, SP-A3, SP-A4
+2. SP-B1, SP-B2
+3. SP-C1, SP-C2, SP-C3, SP-C4, SP-C7
+
+### `P1`
+1. SP-A5, SP-A6
+2. SP-B3, SP-B4, SP-B5, SP-B6
+3. SP-C5, SP-C6
+4. SP-D1, SP-D2, SP-D3, SP-D4
+
+### `P2`
+1. SP-E1, SP-E2
