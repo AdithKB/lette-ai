@@ -90,11 +90,11 @@
 **Requirement Refs**: FR-005, FR-015, NFR-003, C-001, C-006
 
 ### Included Subtasks
-- [ ] T011 Build the ingestion command and service entrypoint in `backend/app/ingest/`.
-- [ ] T012 Normalize property, unit, actor, lease, thread, and message records from `proptech-test-data.json` into canonical entities.
-- [ ] T013 Persist attachments, source payload retention, and document metadata during import.
-- [ ] T014 Implement stable external-ID mapping and idempotent re-import handling.
-- [ ] T015 [P] Create reusable seed helpers and imported-data fixtures for integration tests in `backend/tests/fixtures/`.
+- [x] T011 Build the ingestion command and service entrypoint in `backend/app/ingest/`.
+- [x] T012 Normalize property, unit, actor, lease, thread, and message records from `proptech-test-data.json` into canonical entities.
+- [x] T013 Persist attachments, source payload retention, and document metadata during import.
+- [x] T014 Implement stable external-ID mapping and idempotent re-import handling.
+- [x] T015 [P] Create reusable seed helpers and imported-data fixtures for integration tests in `backend/tests/fixtures/`.
 
 ### Implementation Notes
 - The importer is not a throwaway seed script; it is the first durable data-loading path.
