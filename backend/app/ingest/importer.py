@@ -1,25 +1,20 @@
 import json
-import uuid
 from datetime import datetime, timezone
-from pathlib import Path
-from typing import Dict, List, Optional, Any
+from typing import List, Optional, Any
 
 import pandas as pd
 from sqlalchemy.orm import Session
 
 from backend.app.db.models.property import Property as PropertyModel
 from backend.app.db.models.unit import Unit as UnitModel
-from backend.app.db.models.actor import Actor as ActorModel
-from backend.app.db.models.thread import Thread as ThreadModel
 from backend.app.db.models.message import Message as MessageModel
-from backend.app.db.models.document import Document as DocumentModel
 from backend.app.db.repositories.property import PropertyRepository
 from backend.app.db.repositories.unit import UnitRepository
-from backend.app.db.repositories.actor import ActorRepository
 from backend.app.db.repositories.thread import ThreadRepository
 from backend.app.db.repositories.message import MessageRepository
 from backend.app.db.repositories.document import DocumentRepository
-from backend.app.domain.enums import ActorType, IngestionStatus
+from backend.app.domain.enums import IngestionStatus
+from backend.app.ingest.actor_resolution import ActorResolutionService
 
 # Map recipient addresses or managers to property external IDs
 PROPERTY_EMAIL_MAP = {
@@ -40,10 +35,10 @@ class DatasetImporter:
         self.db = db
         self.prop_repo = PropertyRepository(db)
         self.unit_repo = UnitRepository(db)
-        self.actor_repo = ActorRepository(db)
         self.thread_repo = ThreadRepository(db)
         self.message_repo = MessageRepository(db)
         self.doc_repo = DocumentRepository(db)
+        self.actor_resolution_service = ActorResolutionService(db)
         self.prop_ext_to_uuid = {}
 
     def import_from_file(self, file_path: str):
@@ -114,9 +109,8 @@ class DatasetImporter:
                 # Update thread with property_id if it was missing
                 self.thread_repo.update(db_obj=thread, obj_in={"property_id": property_uuid})
 
-            # c. Ensure Actor (Sender)
+            # c. Resolve sender against known actors and entity context.
             sender_data = email_data.get("from", {})
-            sender = self._get_or_create_actor(sender_data, property_uuid)
 
             # d. Ensure Message
             external_id = email_data.get("id")
@@ -144,7 +138,7 @@ class DatasetImporter:
                     "thread_id": thread.id,
                     "thread_position": email_data.get("thread_position"),
                     "sent_at": sent_at,
-                    "sender_actor_id": sender.id,
+                    "sender_actor_id": None,
                     "to_recipients_json": to_list,
                     "cc_recipients_json": cc_list,
                     "subject": email_data.get("subject"),
@@ -153,6 +147,15 @@ class DatasetImporter:
                     "read": email_data.get("read", False),
                     "raw_payload_json": serializable_payload
                 })
+                resolution = self.actor_resolution_service.resolve_and_persist(
+                    message_id=msg.id,
+                    sender_data=sender_data if isinstance(sender_data, dict) else {},
+                    property_id=property_uuid,
+                    subject=email_data.get("subject"),
+                    body=email_data.get("body") or "",
+                )
+                if resolution.resolved_actor_id is not None:
+                    self.message_repo.update(db_obj=msg, obj_in={"sender_actor_id": resolution.resolved_actor_id})
                 # e. Handle Attachments
                 self._create_documents(attachments, msg)
             
@@ -197,60 +200,6 @@ class DatasetImporter:
                     return PROPERTY_EMAIL_MAP[addr]
                     
         return None
-
-    def _get_or_create_actor(self, sender_data: dict, current_property_uuid: Optional[uuid.UUID]) -> ActorModel:
-        email = sender_data.get("email")
-        name = sender_data.get("name")
-        actor_type_str = sender_data.get("type", "unknown").lower()
-        
-        # Resolve Property from sender data if specified, otherwise use current
-        property_id = current_property_uuid
-        if sender_data.get("property_id"):
-            prop_ext_id = sender_data.get("property_id")
-            if prop_ext_id in self.prop_ext_to_uuid:
-                property_id = self.prop_ext_to_uuid[prop_ext_id]
-            else:
-                # Try repository directly if not in our cache
-                prop = self.prop_repo.get_by_external_id(prop_ext_id)
-                if prop:
-                    property_id = prop.id
-                    self.prop_ext_to_uuid[prop_ext_id] = prop.id
-
-        # Try finding by email and property
-        actor = None
-        if email:
-            actor = self.actor_repo.get_by_email(email, property_id)
-            
-        if not actor:
-            # Map type to enum
-            try:
-                actor_type = ActorType(actor_type_str)
-            except ValueError:
-                actor_type = ActorType.UNKNOWN
-
-            # Resolve Unit if available
-            unit_id = None
-            if property_id and sender_data.get("unit"):
-                unit_label = sender_data.get("unit")
-                unit = self.unit_repo.get_by_label_and_property(unit_label, property_id)
-                if not unit:
-                    unit = self.unit_repo.create(obj_in={
-                        "property_id": property_id,
-                        "unit_label": unit_label
-                    })
-                unit_id = unit.id
-
-            actor = self.actor_repo.create(obj_in={
-                "display_name": name,
-                "email": email,
-                "actor_type": actor_type,
-                "organization_name": sender_data.get("company"),
-                "role_title": sender_data.get("role"),
-                "property_id": property_id,
-                "unit_id": unit_id,
-                "metadata_json": sender_data
-            })
-        return actor
 
     def _create_documents(self, attachments: List[str], message: MessageModel):
         for file_name in attachments:

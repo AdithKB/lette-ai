@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './index.css'
 import { Sidebar } from './components/Sidebar'
 import { TriageQueue } from './components/TriageQueue'
@@ -6,6 +6,7 @@ import { AuditLog } from './components/AuditLog'
 import { TriageDetail } from './components/TriageDetail'
 import { mockTriageResults } from './mockData'
 import type { TriageResult } from './types'
+import { fetchQueue, fetchDashboard, fetchCaseDetail } from './lib/api'
 
 type View = 'queue' | 'audit'
 
@@ -13,6 +14,73 @@ export default function App() {
   const [autonomyThreshold, setAutonomyThreshold] = useState(0.85)
   const [activeView, setActiveView] = useState<View>('queue')
   const [selectedResult, setSelectedResult] = useState<TriageResult | null>(null)
+  const [queue, setQueue] = useState<any[]>([])
+  const [dashboard, setDashboard] = useState<any>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    async function loadData() {
+      try {
+        setLoading(true)
+        const [queueData, dashboardData] = await Promise.all([
+          fetchQueue(),
+          fetchDashboard()
+        ])
+        
+        // Map QueueItem to a format TriageQueue understands
+        const mappedQueue = queueData.items.map((item: any) => ({
+          ...item,
+          id: item.case_id,
+          topic_summary: item.summary,
+          original_subject: item.summary, // Or fetch from thread if needed
+          timestamp: item.opened_at,
+          // Add missing fields to satisfy TriageResult type if needed
+          recommended_actions: [],
+          is_mundane_question: false,
+        }))
+        
+        setQueue(mappedQueue)
+        setDashboard(dashboardData)
+      } catch (err) {
+        console.error('Failed to load data', err)
+        // Fallback to mock data for demo if backend is not running
+        setQueue(mockTriageResults)
+      } finally {
+        setLoading(false)
+      }
+    }
+    loadData()
+  }, [])
+
+  const handleSelectResult = async (result: any) => {
+    try {
+      // If we only have basic QueueItem, we might need full detail
+      if (!result.reasoning) {
+        const detail = await fetchCaseDetail(result.id)
+        // Map detail back to TriageResult
+        const mappedDetail: TriageResult = {
+          ...result,
+          reasoning: detail.summary,
+          urgency_rationale: detail.summary,
+          recommended_actions: detail.actions.map((a: any) => ({
+            action: a.action_text,
+            owner: a.suggested_owner || 'Unknown',
+            due_urgency: 'Medium'
+          })),
+          evidence_snippets: [],
+          memory_references: [],
+          contradictions_detected: [],
+          missing_information: [],
+        }
+        setSelectedResult(mappedDetail)
+      } else {
+        setSelectedResult(result)
+      }
+    } catch (err) {
+      console.error('Failed to fetch case detail', err)
+      setSelectedResult(result)
+    }
+  }
 
   return (
     <div className="flex h-screen overflow-hidden bg-slate-50">
@@ -22,20 +90,24 @@ export default function App() {
         onThresholdChange={setAutonomyThreshold}
         activeView={activeView}
         onViewChange={setActiveView}
-        totalItems={mockTriageResults.length}
-        criticalCount={mockTriageResults.filter(r => r.urgency === 'critical').length}
-        reviewCount={mockTriageResults.filter(r => r.overall_confidence < autonomyThreshold).length}
+        totalItems={dashboard?.total_open_cases ?? queue.length}
+        criticalCount={dashboard?.critical_cases ?? queue.filter(r => r.urgency === 'critical').length}
+        reviewCount={dashboard?.review_backlog ?? queue.filter(r => r.overall_confidence < autonomyThreshold).length}
         selectedPropertyName={selectedResult?.property_name ?? null}
       />
 
       {/* Main Content */}
       <main className="flex-1 overflow-hidden flex">
         <div className={`${selectedResult ? 'w-1/2' : 'w-full'} overflow-y-auto transition-all duration-300`}>
-          {activeView === 'queue' ? (
+          {loading ? (
+            <div className="flex items-center justify-center h-full">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-lette-indigo"></div>
+            </div>
+          ) : activeView === 'queue' ? (
             <TriageQueue
-              results={mockTriageResults}
+              results={queue}
               autonomyThreshold={autonomyThreshold}
-              onSelectResult={setSelectedResult}
+              onSelectResult={handleSelectResult}
               selectedId={selectedResult?.id ?? null}
             />
           ) : (
@@ -50,8 +122,8 @@ export default function App() {
               result={selectedResult}
               autonomyThreshold={autonomyThreshold}
               onClose={() => setSelectedResult(null)}
-              allResults={mockTriageResults}
-              onSelectResult={setSelectedResult}
+              allResults={queue}
+              onSelectResult={handleSelectResult}
             />
           </div>
         )}

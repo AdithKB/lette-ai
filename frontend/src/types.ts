@@ -70,6 +70,7 @@ export interface TriageResult {
   missing_information: string[]
   original_subject: string
   timestamp: string
+  priority_reasons?: string[]
 }
 
 export interface AuditLogEntry {

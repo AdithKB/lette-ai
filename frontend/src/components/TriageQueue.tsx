@@ -151,6 +151,18 @@ export function TriageQueue({ results, autonomyThreshold, onSelectResult, select
                     {result.topic_summary}
                   </p>
 
+                  {/* Priority Reasons (FR-006) */}
+                  {result.priority_reasons && result.priority_reasons.length > 0 && (
+                    <div className="flex items-center gap-2 mt-2">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">Priority:</span>
+                      {result.priority_reasons.map(reason => (
+                        <span key={reason} className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">
+                          {reason}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
                   {/* Risk tags + actions */}
                   <div className="flex items-center gap-2 mt-2 flex-wrap">
                     {result.risk_tags.map(tag => (
