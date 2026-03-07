@@ -1,7 +1,7 @@
 ---
 work_package_id: WP02
 title: Canonical Domain and Persistence Layer
-lane: "for_review"
+lane: "done"
 dependencies:
 - WP01
 base_branch: 001-lette-ai-inbox-triage-mvp-WP01
@@ -17,8 +17,8 @@ phase: Phase 2 - Persistence and Domain Layer
 assignee: ''
 agent: Gemini
 shell_pid: '63699'
-review_status: ''
-reviewed_by: ''
+review_status: "approved"
+reviewed_by: "MRiabov"
 review_feedback: ''
 history:
 - timestamp: '2026-03-07T15:12:36Z'
@@ -146,3 +146,4 @@ source /home/maksym/Work/proj/lette_challenge/.venv/bin/activate && spec-kitty i
 - 2026-03-07T15:12:36Z – system – lane=planned – Prompt created.
 - 2026-03-07T15:34:19Z – Gemini – shell_pid=63699 – lane=doing – Assigned agent via workflow command
 - 2026-03-07T15:41:10Z – Gemini – shell_pid=63699 – lane=for_review – Ready for review: Implemented canonical domain model, persistence layer with SQLAlchemy, Alembic migrations, repositories, and Pydantic schemas.
+- 2026-03-07T15:55:57Z – Gemini – shell_pid=63699 – lane=done – Done override: WP02 already merged into main
