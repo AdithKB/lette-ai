@@ -1,7 +1,7 @@
 ---
 work_package_id: WP05
 title: HTTP API Surface and Review Flows
-lane: "doing"
+lane: "for_review"
 dependencies:
 - WP02
 - WP03
@@ -18,8 +18,8 @@ subtasks:
 - T027
 phase: Phase 4 - API Contract and Review Flows
 assignee: ''
-agent: "GeminiCLI"
-shell_pid: "82530"
+agent: GeminiCLI
+shell_pid: '82530'
 review_status: ''
 reviewed_by: ''
 review_feedback: ''
@@ -159,3 +159,4 @@ source /home/maksym/Work/proj/lette_challenge/.venv/bin/activate && spec-kitty i
 
 - 2026-03-07T15:12:36Z – system – lane=planned – Prompt created.
 - 2026-03-07T16:00:53Z – GeminiCLI – shell_pid=82530 – lane=doing – Assigned agent via workflow command
+- 2026-03-07T16:05:50Z – GeminiCLI – shell_pid=82530 – lane=for_review – Ready for review: Implemented full HTTP API surface aligned with OpenAPI contract.
