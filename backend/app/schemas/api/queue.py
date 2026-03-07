@@ -4,6 +4,8 @@ from uuid import UUID
 from datetime import datetime
 from backend.app.domain.enums import UrgencyLevel, CaseStatus
 
+from backend.app.schemas.api.case import RecommendedAction
+
 class QueueItem(BaseModel):
     case_id: UUID
     thread_id: Optional[UUID] = None
@@ -39,6 +41,7 @@ class QueueItem(BaseModel):
     is_mundane_question: bool = False
     auto_response_draft: Optional[str] = None
     knowledge_base_citations: List[str] = []
+    recommended_actions: List[RecommendedAction] = []
 
 class QueueList(BaseModel):
     items: List[QueueItem]

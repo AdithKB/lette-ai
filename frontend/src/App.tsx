@@ -34,8 +34,12 @@ export default function App() {
         topic_summary: item.summary,
         original_subject: item.summary,
         timestamp: item.opened_at,
-        recommended_actions: [],
-        is_mundane_question: false,
+        recommended_actions: item.recommended_actions.map((a: any) => ({
+          action: a.action_text,
+          owner: a.suggested_owner || 'Unknown',
+          due_urgency: 'Medium'
+        })),
+        is_mundane_question: item.is_mundane_question,
       }))
       
       setQueue(mappedQueue)

@@ -34,7 +34,8 @@ class CaseRepository(BaseRepository[Case]):
         query = select(self.model).options(
             joinedload(self.model.primary_thread).joinedload(Thread.assessments),
             joinedload(self.model.property),
-            joinedload(self.model.assessments).joinedload(Assessment.recommended_actions)
+            joinedload(self.model.assessments).joinedload(Assessment.recommended_actions),
+            joinedload(self.model.assessments).joinedload(Assessment.evidence)
         )
         
         # Apply filters

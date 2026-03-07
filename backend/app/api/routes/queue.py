@@ -85,6 +85,17 @@ def list_queue_items(
             is_mundane = policy.get("is_mundane", False)
             auto_draft = policy.get("auto_response_draft")
             kb_cites = policy.get("kb_citations", [])
+            
+            from backend.app.schemas.api.case import RecommendedAction as RASchema
+            rec_actions = [
+                RASchema(
+                    id=ra.id,
+                    action_text=ra.action_text,
+                    suggested_owner=ra.suggested_owner,
+                    status=ra.status
+                )
+                for ra in latest_assessment.recommended_actions
+            ]
 
         items.append(QueueItem(
             case_id=case.id,
@@ -114,7 +125,8 @@ def list_queue_items(
             missing_information=miss,
             is_mundane_question=is_mundane,
             auto_response_draft=auto_draft,
-            knowledge_base_citations=kb_cites
+            knowledge_base_citations=kb_cites,
+            recommended_actions=rec_actions
         ))
         
     return QueueList(items=items)
