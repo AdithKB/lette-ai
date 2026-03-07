@@ -1,7 +1,7 @@
 ---
 work_package_id: WP06
 title: Integration Validation and Developer Workflow
-lane: "doing"
+lane: "for_review"
 dependencies:
 - WP01
 - WP02
@@ -20,8 +20,8 @@ subtasks:
 - T033
 phase: Phase 5 - Integration Test Coverage and Developer Workflow
 assignee: ''
-agent: "GeminiCLI"
-shell_pid: "86699"
+agent: GeminiCLI
+shell_pid: '86699'
 review_status: ''
 reviewed_by: ''
 review_feedback: ''
@@ -149,3 +149,4 @@ source /home/maksym/Work/proj/lette_challenge/.venv/bin/activate && spec-kitty i
 
 - 2026-03-07T15:12:36Z – system – lane=planned – Prompt created.
 - 2026-03-07T16:07:13Z – GeminiCLI – shell_pid=86699 – lane=doing – Assigned agent via workflow command
+- 2026-03-07T16:10:04Z – GeminiCLI – shell_pid=86699 – lane=for_review – Ready for review: Integration test suite complete (20 tests) and quickstart validated.
