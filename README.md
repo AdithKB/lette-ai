@@ -2,6 +2,8 @@
 
 > **One inbox. Thousands of messages. Zero dropped balls.**
 
+**Origin:** Built as an MVP at the Give(a)Go Dublin hackathon (Mar 2026) with a small team. I continued developing it solo afterward — CQRS read models, LangGraph human-in-the-loop review, Row-Level Security multi-tenancy, two-tier cost-aware model routing, and the production-scaling design work all came after the hackathon.
+
 Lette AI is an autonomous triage engine for property managers. It reads every inbound message — from tenants, contractors, regulators, and prospects — classifies urgency, identifies risks, and either handles it automatically or escalates to a human. Think of it as a senior property manager that never sleeps, never forgets, and explains every decision it makes.
 
 ---
